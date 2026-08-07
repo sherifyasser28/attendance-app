@@ -8,7 +8,6 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f172a">
 
-<!-- iOS support -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Attendance">
@@ -27,61 +26,33 @@
     color: #e2e8f0;
   }
   .container { max-width: 560px; margin: 0 auto; }
-  .header { text-align: center; margin-bottom: 20px; }
+  .header { text-align: center; margin-bottom: 20px; position: relative; }
   .header h1 { font-size: 22px; font-weight: 700; color: #f1f5f9; }
   .header p { font-size: 14px; color: #94a3b8; margin-top: 4px; }
+  .settings-btn {
+    position: absolute; top: 0; right: 0;
+    background: #1e293b; border: 1px solid #334155; color: #94a3b8;
+    width: 36px; height: 36px; border-radius: 10px; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
 
   .install-banner {
-    background: #0c4a6e;
-    border: 1px solid #0369a1;
-    color: #bae6fd;
-    border-radius: 12px;
-    padding: 12px 16px;
-    font-size: 13px;
-    margin-bottom: 16px;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    background: #0c4a6e; border: 1px solid #0369a1; color: #bae6fd;
+    border-radius: 12px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px;
+    display: none; align-items: center; justify-content: space-between; gap: 10px;
   }
   .install-banner.show { display: flex; }
-  .install-banner button {
-    background: #0ea5e9; color: #082f49; border: none; border-radius: 8px;
-    padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
-  }
+  .install-banner button { background: #0ea5e9; color: #082f49; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-  .clock-card {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-    margin-bottom: 16px;
-  }
+  .clock-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 16px; }
   .clock-time { font-size: 34px; font-weight: 700; color: #38bdf8; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
   .clock-date { font-size: 14px; color: #94a3b8; margin-top: 4px; }
 
-  .warning-banner {
-    background: #451a03;
-    border: 1px solid #92400e;
-    color: #fbbf24;
-    border-radius: 12px;
-    padding: 12px 16px;
-    font-size: 13px;
-    margin-bottom: 16px;
-    display: none;
-    line-height: 1.7;
-  }
+  .warning-banner { background: #451a03; border: 1px solid #92400e; color: #fbbf24; border-radius: 12px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px; display: none; line-height: 1.7; }
   .warning-banner.show { display: block; }
   .warning-banner b { color: #fde68a; }
 
-  .status-card {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 16px;
-    padding: 18px;
-    margin-bottom: 16px;
-  }
+  .status-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
   .status-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
   .status-row + .status-row { border-top: 1px solid #334155; }
   .status-label { font-size: 14px; color: #94a3b8; }
@@ -89,47 +60,88 @@
   .status-value.empty { color: #64748b; font-weight: 400; }
   .status-value.hours { color: #38bdf8; font-variant-numeric: tabular-nums; }
   .status-value.hours.running { color: #22c55e; }
+  .status-value.on-time { color: #22c55e; }
+  .status-value.late { color: #f87171; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
+  .dot.on-time { background: #22c55e; }
+  .dot.late { background: #f87171; }
+
+  .note-row { padding-top: 10px; margin-top: 4px; border-top: 1px solid #334155; }
+  .note-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
+  .note-input {
+    width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0;
+    border-radius: 10px; padding: 9px 10px; font-size: 13px; font-family: inherit; resize: none;
+  }
+  .note-input:focus { outline: none; border-color: #38bdf8; }
+  .note-save { font-size: 11px; color: #64748b; margin-top: 4px; min-height: 14px; }
 
   .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-  button {
-    border: none;
-    border-radius: 14px;
-    padding: 18px 8px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform .1s ease, opacity .2s ease;
-    font-family: inherit;
-  }
+  button { border: none; border-radius: 14px; padding: 18px 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform .1s ease, opacity .2s ease; font-family: inherit; }
   button:active { transform: scale(0.97); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn-in { background: #22c55e; color: #052e16; }
   .btn-out { background: #ef4444; color: #450a0a; }
 
-  .export-btn {
-    width: 100%;
-    background: #0ea5e9;
-    color: #082f49;
-    padding: 13px;
-    border-radius: 12px;
-    font-size: 14px;
-    margin-bottom: 16px;
-  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .export-btn, .edit-today-btn { padding: 13px; border-radius: 12px; font-size: 13.5px; }
+  .export-btn { background: #0ea5e9; color: #082f49; }
+  .edit-today-btn { background: #334155; color: #e2e8f0; }
 
   .msg { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 12px; min-height: 18px; }
 
-  .history { background: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; }
-  .history-header { padding: 14px 18px; font-size: 15px; font-weight: 700; color: #f1f5f9; border-bottom: 1px solid #334155; display:flex; justify-content:space-between; align-items:center; }
-  .clear-btn { background: none; border: 1px solid #475569; color: #94a3b8; font-size: 12px; padding: 6px 10px; border-radius: 8px; }
+  .stats-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .stats-header { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat-box { background: #0f172a; border: 1px solid #29394f; border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .stat-value { font-size: 18px; font-weight: 700; color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .stat-value.warn { color: #f87171; }
+  .stat-label { font-size: 10.5px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
+
+  .history { background: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+  .history-header { padding: 14px 18px; font-size: 15px; font-weight: 700; color: #f1f5f9; border-bottom: 1px solid #334155; display:flex; justify-content:space-between; align-items:center; gap: 8px; }
+  .header-btns { display: flex; gap: 8px; }
+  .clear-btn, .add-btn { background: none; border: 1px solid #475569; color: #94a3b8; font-size: 12px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
+  .add-btn { color: #38bdf8; border-color: #0369a1; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 10px 8px; text-align: center; font-size: 12.5px; }
+  th, td { padding: 10px 6px; text-align: center; font-size: 12px; }
   th { color: #64748b; font-weight: 600; border-bottom: 1px solid #334155; }
   td { color: #cbd5e1; border-bottom: 1px solid #29394f; }
   tr:last-child td { border-bottom: none; }
+  tr { cursor: pointer; }
+  tr:active { background: #263449; }
   .missing { color: #f87171; font-weight: 600; }
+  .note-dot { font-size: 13px; }
   .empty-state { text-align: center; padding: 24px; color: #64748b; font-size: 14px; }
   .loading { text-align: center; padding: 20px; color: #64748b; }
   .footer-note { text-align: center; font-size: 11px; color: #475569; margin-top: 16px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none;
+    align-items: flex-end; justify-content: center; z-index: 100;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #1e293b; border: 1px solid #334155; border-radius: 20px 20px 0 0;
+    width: 100%; max-width: 560px; padding: 20px; max-height: 88vh; overflow-y: auto;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: #f1f5f9; margin-bottom: 16px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12.5px; color: #94a3b8; margin-bottom: 6px; }
+  .field input[type="date"], .field input[type="time"], .field textarea {
+    width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0;
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit;
+  }
+  .field textarea { resize: none; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .modal-actions button { flex: 1; padding: 13px; border-radius: 12px; font-size: 14px; }
+  .btn-cancel { background: #334155; color: #cbd5e1; }
+  .btn-save { background: #22c55e; color: #052e16; }
+  .btn-delete { background: #7f1d1d; color: #fecaca; flex: 0 0 auto; padding: 13px 16px; }
+
+  .settings-panel { display: none; }
+  .settings-panel.show { display: block; }
 </style>
 </head>
 <body>
@@ -137,6 +149,7 @@
   <div class="header">
     <h1>📋 Attendance Tracker</h1>
     <p>Track your daily check-in and check-out</p>
+    <button class="settings-btn" id="settingsBtn">⚙️</button>
   </div>
 
   <div class="install-banner" id="installBanner">
@@ -164,6 +177,11 @@
       <span class="status-label">Hours Worked</span>
       <span class="status-value hours" id="todayHours">—</span>
     </div>
+    <div class="note-row">
+      <div class="note-label">📝 Note for today (delay reason, task, etc.)</div>
+      <textarea class="note-input" id="todayNote" rows="2" placeholder="e.g. Traffic delay, site visit at client office..."></textarea>
+      <div class="note-save" id="noteSaveMsg"></div>
+    </div>
   </div>
 
   <div class="buttons">
@@ -171,27 +189,113 @@
     <button class="btn-out" id="btnOut">🚪 Check Out</button>
   </div>
 
-  <button class="export-btn" id="exportBtn">📊 Export to Excel</button>
+  <div class="row-2">
+    <button class="edit-today-btn" id="editTodayBtn">✏️ Edit Today's Times</button>
+    <button class="export-btn" id="exportBtn">📊 Export Excel</button>
+  </div>
 
   <div class="msg" id="msg"></div>
+
+  <div class="stats-card">
+    <div class="stats-header">
+      <span id="statsMonthLabel">This Month</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-value" id="statTotalHours">0h</div>
+        <div class="stat-label">Total Hours</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="statAvgCheckIn">—</div>
+        <div class="stat-label">Avg. Check-in</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="statLateDays">0</div>
+        <div class="stat-label">Late Days</div>
+      </div>
+    </div>
+  </div>
 
   <div class="history">
     <div class="history-header">
       <span>Previous Days</span>
-      <button class="clear-btn" id="clearBtn">Clear All</button>
+      <div class="header-btns">
+        <button class="add-btn" id="addDayBtn">+ Add Day</button>
+        <button class="clear-btn" id="clearBtn">Clear All</button>
+      </div>
     </div>
     <div id="historyBody">
       <div class="loading">Loading...</div>
     </div>
   </div>
 
-  <div class="footer-note">Works fully offline · Data stays on this device</div>
+  <div class="footer-note">Works fully offline · Data stays on this device · Tap a row to edit</div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsOverlay">
+  <div class="modal">
+    <div class="modal-title">⚙️ Settings</div>
+    <div class="field">
+      <label>Expected check-in time (used for late/on-time coloring)</label>
+      <input type="time" id="settingExpectedTime">
+    </div>
+    <div class="field">
+      <label>Grace period (minutes before it counts as late)</label>
+      <input type="time" id="settingGraceDummy" style="display:none">
+      <input type="number" id="settingGrace" min="0" max="120" step="5" style="width:100%; background:#0f172a; border:1px solid #334155; color:#e2e8f0; border-radius:10px; padding:10px 12px; font-size:14px;">
+    </div>
+    <div class="field">
+      <label>🔔 Reminder if you forget to check in</label>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button id="notifToggleBtn" style="flex:1; padding:12px; border-radius:10px; background:#334155; color:#e2e8f0; font-size:13.5px;">Enable reminder</button>
+      </div>
+      <div style="font-size:11px; color:#64748b; margin-top:6px;">Notifications only fire while this app is open in your browser or running in the background on Android. iOS Home Screen apps have limited background notification support.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="settingsCloseBtn">Close</button>
+      <button class="btn-save" id="settingsSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Day Modal -->
+<div class="modal-overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-title" id="editModalTitle">Edit Day</div>
+    <div class="field" id="editDateField">
+      <label>Date</label>
+      <input type="date" id="editDate">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Check-in time</label>
+        <input type="time" id="editCheckIn">
+      </div>
+      <div class="field">
+        <label>Check-out time</label>
+        <input type="time" id="editCheckOut">
+      </div>
+    </div>
+    <div class="field">
+      <label>Note</label>
+      <textarea id="editNote" rows="2" placeholder="e.g. Traffic delay, half day, site visit..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="editCancelBtn">Cancel</button>
+      <button class="btn-delete" id="editDeleteBtn">Delete</button>
+      <button class="btn-save" id="editSaveBtn">Save</button>
+    </div>
+  </div>
 </div>
 
 <script>
 const STORAGE_KEY = 'attendance-records';
+const SETTINGS_KEY = 'attendance-settings';
 let records = {};
+let settings = { expectedTime: '09:00', grace: 10, remindersOn: false, lastNotifiedDate: null };
 let tickInterval = null;
+let editingKey = null; // which day the edit modal is currently editing
 
 function todayKey(d = new Date()) {
   const y = d.getFullYear();
@@ -218,10 +322,24 @@ function hoursBetween(isoIn, isoOut) {
   return `${h}h ${m}m`;
 }
 
-function hoursDecimal(isoIn, isoOut) {
+function hoursDecimalValue(isoIn, isoOut) {
   const ms = new Date(isoOut) - new Date(isoIn);
-  if (isNaN(ms) || ms < 0) return '';
-  return (ms / 3600000).toFixed(2);
+  if (isNaN(ms) || ms < 0) return 0;
+  return ms / 3600000;
+}
+
+function minutesOfDay(iso) {
+  const d = new Date(iso);
+  return d.getHours() * 60 + d.getMinutes();
+}
+
+function expectedMinutes() {
+  const [h, m] = settings.expectedTime.split(':').map(Number);
+  return h * 60 + m + (settings.grace || 0);
+}
+
+function isLate(iso) {
+  return minutesOfDay(iso) > expectedMinutes();
 }
 
 function updateClock() {
@@ -232,22 +350,24 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-function loadRecords() {
+// ---------- Storage ----------
+function loadAll() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     records = raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    records = {};
-  }
+  } catch (e) { records = {}; }
+  try {
+    const rawS = localStorage.getItem(SETTINGS_KEY);
+    if (rawS) settings = Object.assign(settings, JSON.parse(rawS));
+  } catch (e) {}
   render();
 }
-
 function saveRecords() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-  } catch (e) {
-    showMsg('An error occurred while saving. Please try again.');
-  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+  catch (e) { showMsg('An error occurred while saving. Please try again.'); }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
 }
 
 function showMsg(text) {
@@ -256,6 +376,7 @@ function showMsg(text) {
   setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 3000);
 }
 
+// ---------- Render ----------
 function render() {
   const key = todayKey();
   const today = records[key];
@@ -265,12 +386,16 @@ function render() {
   const hoursEl = document.getElementById('todayHours');
   const btnIn = document.getElementById('btnIn');
   const btnOut = document.getElementById('btnOut');
+  const noteEl = document.getElementById('todayNote');
 
   if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
 
+  inEl.classList.remove('on-time', 'late');
   if (today && today.checkIn) {
-    inEl.textContent = today.checkIn;
+    const lateFlag = today.checkInISO ? isLate(today.checkInISO) : false;
+    inEl.innerHTML = today.checkIn + `<span class="dot ${lateFlag ? 'late' : 'on-time'}"></span>`;
     inEl.classList.remove('empty');
+    inEl.classList.add(lateFlag ? 'late' : 'on-time');
     btnIn.disabled = true;
   } else {
     inEl.textContent = 'Not recorded yet';
@@ -293,9 +418,7 @@ function render() {
     hoursEl.classList.remove('running');
   } else if (today && today.checkInISO) {
     hoursEl.classList.add('running');
-    const tick = () => {
-      hoursEl.textContent = hoursBetween(today.checkInISO, new Date().toISOString()) + ' (running)';
-    };
+    const tick = () => { hoursEl.textContent = hoursBetween(today.checkInISO, new Date().toISOString()) + ' (running)'; };
     tick();
     tickInterval = setInterval(tick, 1000);
   } else {
@@ -303,7 +426,10 @@ function render() {
     hoursEl.classList.remove('running');
   }
 
+  noteEl.value = (today && today.note) ? today.note : '';
+
   renderWarnings();
+  renderStats();
   renderHistory();
 }
 
@@ -326,13 +452,46 @@ function renderWarnings() {
     msgs.push(`⏰ It's getting late and you haven't <b>checked out today</b> yet — don't forget before you leave.`);
   }
 
-  if (msgs.length > 0) {
-    banner.innerHTML = msgs.join('<br>');
-    banner.classList.add('show');
+  if (msgs.length > 0) { banner.innerHTML = msgs.join('<br>'); banner.classList.add('show'); }
+  else { banner.classList.remove('show'); banner.innerHTML = ''; }
+}
+
+function renderStats() {
+  const now = new Date();
+  const ym = todayKey(now).slice(0, 7); // YYYY-MM
+  const monthLabel = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  document.getElementById('statsMonthLabel').textContent = monthLabel;
+
+  const monthKeys = Object.keys(records).filter(k => k.startsWith(ym));
+
+  let totalHours = 0;
+  let checkInMinutesList = [];
+  let lateCount = 0;
+
+  monthKeys.forEach(k => {
+    const r = records[k];
+    if (r.checkInISO && r.checkOutISO) totalHours += hoursDecimalValue(r.checkInISO, r.checkOutISO);
+    if (r.checkInISO) {
+      checkInMinutesList.push(minutesOfDay(r.checkInISO));
+      if (isLate(r.checkInISO)) lateCount++;
+    }
+  });
+
+  document.getElementById('statTotalHours').textContent = totalHours.toFixed(1) + 'h';
+
+  const avgEl = document.getElementById('statAvgCheckIn');
+  if (checkInMinutesList.length > 0) {
+    const avgMin = Math.round(checkInMinutesList.reduce((a, b) => a + b, 0) / checkInMinutesList.length);
+    const h24 = Math.floor(avgMin / 60), m = avgMin % 60;
+    const d = new Date(); d.setHours(h24, m, 0, 0);
+    avgEl.textContent = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
   } else {
-    banner.classList.remove('show');
-    banner.innerHTML = '';
+    avgEl.textContent = '—';
   }
+
+  const lateEl = document.getElementById('statLateDays');
+  lateEl.textContent = lateCount;
+  lateEl.classList.toggle('warn', lateCount > 0);
 }
 
 function renderHistory() {
@@ -344,19 +503,30 @@ function renderHistory() {
     return;
   }
 
-  let html = '<table><thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Hours</th></tr></thead><tbody>';
+  let html = '<table><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Hours</th><th></th></tr></thead><tbody>';
   for (const k of keys) {
     const r = records[k];
     const label = new Date(k + 'T00:00:00').toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    let inCell = '—';
+    if (r.checkIn) {
+      const lateFlag = r.checkInISO ? isLate(r.checkInISO) : false;
+      inCell = `<span style="color:${lateFlag ? '#f87171' : '#22c55e'}">${r.checkIn}</span>`;
+    }
     const outCell = r.checkOut ? r.checkOut : (r.checkIn ? '<span class="missing">Missing</span>' : '—');
     let hoursCell = '—';
     if (r.checkInISO && r.checkOutISO) hoursCell = hoursBetween(r.checkInISO, r.checkOutISO);
-    html += `<tr><td>${label}</td><td>${r.checkIn || '—'}</td><td>${outCell}</td><td>${hoursCell}</td></tr>`;
+    const noteDot = r.note ? '<span class="note-dot">📝</span>' : '';
+    html += `<tr data-key="${k}"><td>${label}</td><td>${inCell}</td><td>${outCell}</td><td>${hoursCell}</td><td>${noteDot}</td></tr>`;
   }
   html += '</tbody></table>';
   body.innerHTML = html;
+
+  body.querySelectorAll('tr[data-key]').forEach(tr => {
+    tr.addEventListener('click', () => openEditModal(tr.getAttribute('data-key')));
+  });
 }
 
+// ---------- Check in / out ----------
 document.getElementById('btnIn').addEventListener('click', () => {
   const key = todayKey();
   const now = new Date();
@@ -365,7 +535,6 @@ document.getElementById('btnIn').addEventListener('click', () => {
   records[key].checkIn = formatTime(now);
   records[key].checkInISO = now.toISOString();
   render();
-  document.getElementById('btnIn').disabled = true;
   saveRecords();
   showMsg('Check-in recorded successfully ✅');
 });
@@ -373,15 +542,11 @@ document.getElementById('btnIn').addEventListener('click', () => {
 document.getElementById('btnOut').addEventListener('click', () => {
   const key = todayKey();
   const now = new Date();
-  if (!records[key] || !records[key].checkIn) {
-    showMsg('You need to check in first');
-    return;
-  }
+  if (!records[key] || !records[key].checkIn) { showMsg('You need to check in first'); return; }
   if (records[key].checkOut) return;
   records[key].checkOut = formatTime(now);
   records[key].checkOutISO = now.toISOString();
   render();
-  document.getElementById('btnOut').disabled = true;
   saveRecords();
   showMsg('Check-out recorded successfully ✅');
 });
@@ -394,45 +559,219 @@ document.getElementById('clearBtn').addEventListener('click', () => {
   showMsg('All records cleared');
 });
 
+// ---------- Today's note (auto-save) ----------
+let noteTimer = null;
+document.getElementById('todayNote').addEventListener('input', (e) => {
+  const key = todayKey();
+  if (!records[key]) records[key] = {};
+  records[key].note = e.target.value;
+  clearTimeout(noteTimer);
+  document.getElementById('noteSaveMsg').textContent = '';
+  noteTimer = setTimeout(() => {
+    saveRecords();
+    document.getElementById('noteSaveMsg').textContent = 'Saved ✓';
+    renderHistory();
+  }, 600);
+});
+
+// ---------- Export ----------
 document.getElementById('exportBtn').addEventListener('click', () => {
   const keys = Object.keys(records).sort();
-  if (keys.length === 0) {
-    showMsg('No records to export');
-    return;
-  }
-  if (typeof XLSX === 'undefined') {
-    showMsg('Export needs an internet connection the first time');
-    return;
-  }
+  if (keys.length === 0) { showMsg('No records to export'); return; }
+  if (typeof XLSX === 'undefined') { showMsg('Export needs an internet connection the first time'); return; }
 
   const rows = keys.map(k => {
     const r = records[k];
     const dateLabel = new Date(k + 'T00:00:00').toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
     let hoursDec = '';
-    if (r.checkInISO && r.checkOutISO) hoursDec = hoursDecimal(r.checkInISO, r.checkOutISO);
+    if (r.checkInISO && r.checkOutISO) hoursDec = hoursDecimalValue(r.checkInISO, r.checkOutISO).toFixed(2);
+    const lateFlag = r.checkInISO ? (isLate(r.checkInISO) ? 'Late' : 'On time') : '';
     return {
       'Date': dateLabel,
       'Check-in': r.checkIn || '',
+      'Status': lateFlag,
       'Check-out': r.checkOut || (r.checkIn ? 'Missing' : ''),
-      'Hours': hoursDec
+      'Hours': hoursDec,
+      'Note': r.note || ''
     };
   });
 
   try {
     const ws = XLSX.utils.json_to_sheet(rows);
-    ws['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 10 }];
+    ws['!cols'] = [{ wch: 14 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 30 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
     XLSX.writeFile(wb, `attendance_${todayKey()}.xlsx`);
     showMsg('File exported successfully 📊');
-  } catch (e) {
-    showMsg('An error occurred during export');
+  } catch (e) { showMsg('An error occurred during export'); }
+});
+
+// ---------- Edit modal ----------
+const editOverlay = document.getElementById('editOverlay');
+const editDateInput = document.getElementById('editDate');
+const editCheckInInput = document.getElementById('editCheckIn');
+const editCheckOutInput = document.getElementById('editCheckOut');
+const editNoteInput = document.getElementById('editNote');
+const editModalTitle = document.getElementById('editModalTitle');
+const editDeleteBtn = document.getElementById('editDeleteBtn');
+const editDateField = document.getElementById('editDateField');
+
+function isoToTimeInput(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function openEditModal(key) {
+  editingKey = key;
+  const r = records[key] || {};
+  editModalTitle.textContent = 'Edit ' + new Date(key + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  editDateField.style.display = 'none';
+  editDateInput.value = key;
+  editCheckInInput.value = isoToTimeInput(r.checkInISO);
+  editCheckOutInput.value = isoToTimeInput(r.checkOutISO);
+  editNoteInput.value = r.note || '';
+  editDeleteBtn.style.display = records[key] ? 'block' : 'none';
+  editOverlay.classList.add('show');
+}
+
+function openAddDayModal() {
+  editingKey = null;
+  editModalTitle.textContent = 'Add a Day';
+  editDateField.style.display = 'block';
+  editDateInput.value = todayKey();
+  editCheckInInput.value = '';
+  editCheckOutInput.value = '';
+  editNoteInput.value = '';
+  editDeleteBtn.style.display = 'none';
+  editOverlay.classList.add('show');
+}
+
+document.getElementById('addDayBtn').addEventListener('click', openAddDayModal);
+document.getElementById('editTodayBtn').addEventListener('click', () => openEditModal(todayKey()));
+document.getElementById('editCancelBtn').addEventListener('click', () => editOverlay.classList.remove('show'));
+
+document.getElementById('editSaveBtn').addEventListener('click', () => {
+  const key = editDateField.style.display === 'none' ? editingKey : editDateInput.value;
+  if (!key) { showMsg('Please choose a date'); return; }
+
+  const rec = records[key] || {};
+  const baseDate = key; // YYYY-MM-DD
+
+  if (editCheckInInput.value) {
+    const [h, m] = editCheckInInput.value.split(':').map(Number);
+    const d = new Date(baseDate + 'T00:00:00'); d.setHours(h, m, 0, 0);
+    rec.checkInISO = d.toISOString();
+    rec.checkIn = formatTime(d);
+  } else {
+    delete rec.checkIn; delete rec.checkInISO;
+  }
+
+  if (editCheckOutInput.value) {
+    const [h, m] = editCheckOutInput.value.split(':').map(Number);
+    const d = new Date(baseDate + 'T00:00:00'); d.setHours(h, m, 0, 0);
+    rec.checkOutISO = d.toISOString();
+    rec.checkOut = formatTime(d);
+  } else {
+    delete rec.checkOut; delete rec.checkOutISO;
+  }
+
+  rec.note = editNoteInput.value.trim();
+
+  if (!rec.checkIn && !rec.checkOut && !rec.note) {
+    delete records[key];
+  } else {
+    records[key] = rec;
+  }
+
+  saveRecords();
+  render();
+  editOverlay.classList.remove('show');
+  showMsg('Saved ✅');
+});
+
+editDeleteBtn.addEventListener('click', () => {
+  if (!editingKey) return;
+  if (!confirm('Delete this day\'s record?')) return;
+  delete records[editingKey];
+  saveRecords();
+  render();
+  editOverlay.classList.remove('show');
+  showMsg('Day deleted');
+});
+
+// ---------- Settings modal ----------
+const settingsOverlay = document.getElementById('settingsOverlay');
+document.getElementById('settingsBtn').addEventListener('click', () => {
+  document.getElementById('settingExpectedTime').value = settings.expectedTime;
+  document.getElementById('settingGrace').value = settings.grace;
+  updateNotifBtnLabel();
+  settingsOverlay.classList.add('show');
+});
+document.getElementById('settingsCloseBtn').addEventListener('click', () => settingsOverlay.classList.remove('show'));
+document.getElementById('settingsSaveBtn').addEventListener('click', () => {
+  settings.expectedTime = document.getElementById('settingExpectedTime').value || '09:00';
+  settings.grace = parseInt(document.getElementById('settingGrace').value, 10) || 0;
+  saveSettings();
+  render();
+  settingsOverlay.classList.remove('show');
+  showMsg('Settings saved ✅');
+});
+
+function updateNotifBtnLabel() {
+  const btn = document.getElementById('notifToggleBtn');
+  if (settings.remindersOn && Notification.permission === 'granted') {
+    btn.textContent = '🔔 Reminder Enabled — tap to disable';
+    btn.style.background = '#166534'; btn.style.color = '#dcfce7';
+  } else {
+    btn.textContent = '🔕 Enable reminder';
+    btn.style.background = '#334155'; btn.style.color = '#e2e8f0';
+  }
+}
+
+document.getElementById('notifToggleBtn').addEventListener('click', async () => {
+  if (settings.remindersOn) {
+    settings.remindersOn = false;
+    saveSettings();
+    updateNotifBtnLabel();
+    return;
+  }
+  if (!('Notification' in window)) { showMsg('Notifications are not supported on this browser'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    settings.remindersOn = true;
+    saveSettings();
+    updateNotifBtnLabel();
+    showMsg('Reminders enabled 🔔');
+  } else {
+    showMsg('Notification permission denied');
   }
 });
 
-loadRecords();
+// Check every minute whether to fire a reminder
+setInterval(() => {
+  if (!settings.remindersOn || Notification.permission !== 'granted') return;
+  const now = new Date();
+  const key = todayKey(now);
+  const rec = records[key];
+  if (rec && rec.checkIn) return; // already checked in
+  if (settings.lastNotifiedDate === key) return; // already notified today
 
-// --- PWA install prompt handling ---
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const [eh, em] = settings.expectedTime.split(':').map(Number);
+  const expMin = eh * 60 + em;
+
+  // fire once, starting at expected time, up to 3 hours after
+  if (nowMin >= expMin && nowMin <= expMin + 180) {
+    new Notification('Attendance Tracker', { body: "You haven't checked in yet today. Don't forget!", icon: 'icon-192.png' });
+    settings.lastNotifiedDate = key;
+    saveSettings();
+  }
+}, 60000);
+
+loadAll();
+
+// ---------- PWA install ----------
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -446,11 +785,8 @@ document.getElementById('installBtn').addEventListener('click', async () => {
   deferredPrompt = null;
   document.getElementById('installBanner').classList.remove('show');
 });
-window.addEventListener('appinstalled', () => {
-  document.getElementById('installBanner').classList.remove('show');
-});
+window.addEventListener('appinstalled', () => document.getElementById('installBanner').classList.remove('show'));
 
-// --- Register service worker for offline support ---
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('service-worker.js').catch(() => {});
