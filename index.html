@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Attendance Tracker</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+
+<!-- iOS support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Attendance">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    min-height: 100vh;
+    padding: 24px 16px;
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    color: #e2e8f0;
+  }
+  .container { max-width: 560px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 20px; }
+  .header h1 { font-size: 22px; font-weight: 700; color: #f1f5f9; }
+  .header p { font-size: 14px; color: #94a3b8; margin-top: 4px; }
+
+  .install-banner {
+    background: #0c4a6e;
+    border: 1px solid #0369a1;
+    color: #bae6fd;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .install-banner.show { display: flex; }
+  .install-banner button {
+    background: #0ea5e9; color: #082f49; border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+
+  .clock-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .clock-time { font-size: 34px; font-weight: 700; color: #38bdf8; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .clock-date { font-size: 14px; color: #94a3b8; margin-top: 4px; }
+
+  .warning-banner {
+    background: #451a03;
+    border: 1px solid #92400e;
+    color: #fbbf24;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: none;
+    line-height: 1.7;
+  }
+  .warning-banner.show { display: block; }
+  .warning-banner b { color: #fde68a; }
+
+  .status-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .status-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+  .status-row + .status-row { border-top: 1px solid #334155; }
+  .status-label { font-size: 14px; color: #94a3b8; }
+  .status-value { font-size: 15px; font-weight: 600; color: #f1f5f9; }
+  .status-value.empty { color: #64748b; font-weight: 400; }
+  .status-value.hours { color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .status-value.hours.running { color: #22c55e; }
+
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  button {
+    border: none;
+    border-radius: 14px;
+    padding: 18px 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .1s ease, opacity .2s ease;
+    font-family: inherit;
+  }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-in { background: #22c55e; color: #052e16; }
+  .btn-out { background: #ef4444; color: #450a0a; }
+
+  .export-btn {
+    width: 100%;
+    background: #0ea5e9;
+    color: #082f49;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+
+  .msg { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 12px; min-height: 18px; }
+
+  .history { background: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; }
+  .history-header { padding: 14px 18px; font-size: 15px; font-weight: 700; color: #f1f5f9; border-bottom: 1px solid #334155; display:flex; justify-content:space-between; align-items:center; }
+  .clear-btn { background: none; border: 1px solid #475569; color: #94a3b8; font-size: 12px; padding: 6px 10px; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 8px; text-align: center; font-size: 12.5px; }
+  th { color: #64748b; font-weight: 600; border-bottom: 1px solid #334155; }
+  td { color: #cbd5e1; border-bottom: 1px solid #29394f; }
+  tr:last-child td { border-bottom: none; }
+  .missing { color: #f87171; font-weight: 600; }
+  .empty-state { text-align: center; padding: 24px; color: #64748b; font-size: 14px; }
+  .loading { text-align: center; padding: 20px; color: #64748b; }
+  .footer-note { text-align: center; font-size: 11px; color: #475569; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📋 Attendance Tracker</h1>
+    <p>Track your daily check-in and check-out</p>
+  </div>
+
+  <div class="install-banner" id="installBanner">
+    <span>Install this app on your phone for quick access</span>
+    <button id="installBtn">Install</button>
+  </div>
+
+  <div class="clock-card">
+    <div class="clock-time" id="clockTime">--:--:--</div>
+    <div class="clock-date" id="clockDate">--</div>
+  </div>
+
+  <div class="warning-banner" id="warningBanner"></div>
+
+  <div class="status-card">
+    <div class="status-row">
+      <span class="status-label">Today's Check-in</span>
+      <span class="status-value empty" id="todayIn">Not recorded yet</span>
+    </div>
+    <div class="status-row">
+      <span class="status-label">Today's Check-out</span>
+      <span class="status-value empty" id="todayOut">Not recorded yet</span>
+    </div>
+    <div class="status-row">
+      <span class="status-label">Hours Worked</span>
+      <span class="status-value hours" id="todayHours">—</span>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-in" id="btnIn">✅ Check In</button>
+    <button class="btn-out" id="btnOut">🚪 Check Out</button>
+  </div>
+
+  <button class="export-btn" id="exportBtn">📊 Export to Excel</button>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="history">
+    <div class="history-header">
+      <span>Previous Days</span>
+      <button class="clear-btn" id="clearBtn">Clear All</button>
+    </div>
+    <div id="historyBody">
+      <div class="loading">Loading...</div>
+    </div>
+  </div>
+
+  <div class="footer-note">Works fully offline · Data stays on this device</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'attendance-records';
+let records = {};
+let tickInterval = null;
+
+function todayKey(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatTime(d) {
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+function formatDateLabel(key) {
+  const d = new Date(key + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+function hoursBetween(isoIn, isoOut) {
+  const ms = new Date(isoOut) - new Date(isoIn);
+  if (isNaN(ms) || ms < 0) return null;
+  const totalMin = Math.floor(ms / 60000);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return `${h}h ${m}m`;
+}
+
+function hoursDecimal(isoIn, isoOut) {
+  const ms = new Date(isoOut) - new Date(isoIn);
+  if (isNaN(ms) || ms < 0) return '';
+  return (ms / 3600000).toFixed(2);
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockTime').textContent = now.toLocaleTimeString('en-US', { hour12: true });
+  document.getElementById('clockDate').textContent = formatDateLabel(todayKey(now));
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    records = raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    records = {};
+  }
+  render();
+}
+
+function saveRecords() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch (e) {
+    showMsg('An error occurred while saving. Please try again.');
+  }
+}
+
+function showMsg(text) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 3000);
+}
+
+function render() {
+  const key = todayKey();
+  const today = records[key];
+
+  const inEl = document.getElementById('todayIn');
+  const outEl = document.getElementById('todayOut');
+  const hoursEl = document.getElementById('todayHours');
+  const btnIn = document.getElementById('btnIn');
+  const btnOut = document.getElementById('btnOut');
+
+  if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+
+  if (today && today.checkIn) {
+    inEl.textContent = today.checkIn;
+    inEl.classList.remove('empty');
+    btnIn.disabled = true;
+  } else {
+    inEl.textContent = 'Not recorded yet';
+    inEl.classList.add('empty');
+    btnIn.disabled = false;
+  }
+
+  if (today && today.checkOut) {
+    outEl.textContent = today.checkOut;
+    outEl.classList.remove('empty');
+    btnOut.disabled = true;
+  } else {
+    outEl.textContent = 'Not recorded yet';
+    outEl.classList.add('empty');
+    btnOut.disabled = !today || !today.checkIn;
+  }
+
+  if (today && today.checkInISO && today.checkOutISO) {
+    hoursEl.textContent = hoursBetween(today.checkInISO, today.checkOutISO);
+    hoursEl.classList.remove('running');
+  } else if (today && today.checkInISO) {
+    hoursEl.classList.add('running');
+    const tick = () => {
+      hoursEl.textContent = hoursBetween(today.checkInISO, new Date().toISOString()) + ' (running)';
+    };
+    tick();
+    tickInterval = setInterval(tick, 1000);
+  } else {
+    hoursEl.textContent = '—';
+    hoursEl.classList.remove('running');
+  }
+
+  renderWarnings();
+  renderHistory();
+}
+
+function renderWarnings() {
+  const banner = document.getElementById('warningBanner');
+  const keys = Object.keys(records).sort();
+  const todayK = todayKey();
+  const now = new Date();
+
+  const missingDays = keys.filter(k => k !== todayK && records[k].checkIn && !records[k].checkOut);
+  const todayRec = records[todayK];
+  const lateToday = todayRec && todayRec.checkIn && !todayRec.checkOut && now.getHours() >= 20;
+
+  let msgs = [];
+  if (missingDays.length > 0) {
+    const labels = missingDays.map(k => new Date(k + 'T00:00:00').toLocaleDateString('en-US', { day: '2-digit', month: '2-digit' }));
+    msgs.push(`⚠️ <b>Missing check-out</b> on: ${labels.join(', ')}`);
+  }
+  if (lateToday) {
+    msgs.push(`⏰ It's getting late and you haven't <b>checked out today</b> yet — don't forget before you leave.`);
+  }
+
+  if (msgs.length > 0) {
+    banner.innerHTML = msgs.join('<br>');
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+    banner.innerHTML = '';
+  }
+}
+
+function renderHistory() {
+  const body = document.getElementById('historyBody');
+  const keys = Object.keys(records).sort().reverse();
+
+  if (keys.length === 0) {
+    body.innerHTML = '<div class="empty-state">No records yet</div>';
+    return;
+  }
+
+  let html = '<table><thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Hours</th></tr></thead><tbody>';
+  for (const k of keys) {
+    const r = records[k];
+    const label = new Date(k + 'T00:00:00').toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const outCell = r.checkOut ? r.checkOut : (r.checkIn ? '<span class="missing">Missing</span>' : '—');
+    let hoursCell = '—';
+    if (r.checkInISO && r.checkOutISO) hoursCell = hoursBetween(r.checkInISO, r.checkOutISO);
+    html += `<tr><td>${label}</td><td>${r.checkIn || '—'}</td><td>${outCell}</td><td>${hoursCell}</td></tr>`;
+  }
+  html += '</tbody></table>';
+  body.innerHTML = html;
+}
+
+document.getElementById('btnIn').addEventListener('click', () => {
+  const key = todayKey();
+  const now = new Date();
+  if (!records[key]) records[key] = {};
+  if (records[key].checkIn) return;
+  records[key].checkIn = formatTime(now);
+  records[key].checkInISO = now.toISOString();
+  render();
+  document.getElementById('btnIn').disabled = true;
+  saveRecords();
+  showMsg('Check-in recorded successfully ✅');
+});
+
+document.getElementById('btnOut').addEventListener('click', () => {
+  const key = todayKey();
+  const now = new Date();
+  if (!records[key] || !records[key].checkIn) {
+    showMsg('You need to check in first');
+    return;
+  }
+  if (records[key].checkOut) return;
+  records[key].checkOut = formatTime(now);
+  records[key].checkOutISO = now.toISOString();
+  render();
+  document.getElementById('btnOut').disabled = true;
+  saveRecords();
+  showMsg('Check-out recorded successfully ✅');
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (!confirm('Are you sure you want to clear all records?')) return;
+  records = {};
+  saveRecords();
+  render();
+  showMsg('All records cleared');
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const keys = Object.keys(records).sort();
+  if (keys.length === 0) {
+    showMsg('No records to export');
+    return;
+  }
+  if (typeof XLSX === 'undefined') {
+    showMsg('Export needs an internet connection the first time');
+    return;
+  }
+
+  const rows = keys.map(k => {
+    const r = records[k];
+    const dateLabel = new Date(k + 'T00:00:00').toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    let hoursDec = '';
+    if (r.checkInISO && r.checkOutISO) hoursDec = hoursDecimal(r.checkInISO, r.checkOutISO);
+    return {
+      'Date': dateLabel,
+      'Check-in': r.checkIn || '',
+      'Check-out': r.checkOut || (r.checkIn ? 'Missing' : ''),
+      'Hours': hoursDec
+    };
+  });
+
+  try {
+    const ws = XLSX.utils.json_to_sheet(rows);
+    ws['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 10 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
+    XLSX.writeFile(wb, `attendance_${todayKey()}.xlsx`);
+    showMsg('File exported successfully 📊');
+  } catch (e) {
+    showMsg('An error occurred during export');
+  }
+});
+
+loadRecords();
+
+// --- PWA install prompt handling ---
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+// --- Register service worker for offline support ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
