@@ -227,6 +227,13 @@
   .task-btn.done { background: #166534; color: #dcfce7; }
   .task-btn.edit { background: #334155; color: #e2e8f0; }
   .task-btn.delete { background: #7f1d1d; color: #fecaca; flex: 0 0 auto; padding: 9px 14px; }
+  .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #29394f; }
+  .timer-display { font-size: 15px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+  .timer-display.running { color: #22c55e; }
+  .timer-row.done-time .timer-display { color: #38bdf8; font-size: 13px; font-weight: 600; }
+  .timer-btn { padding: 8px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 700; flex: 0 0 auto; }
+  .timer-btn.start { background: #166534; color: #dcfce7; }
+  .timer-btn.pause { background: #78350f; color: #fde68a; }
 </style>
 </head>
 <body>
@@ -839,6 +846,39 @@ function compareTasks(idA, idB) {
   return da.localeCompare(db);
 }
 
+// ---- Task timer helpers (added) ----
+function getTaskElapsedSeconds(t) {
+  const base = t.accumulatedSeconds || 0;
+  if (t.timerState === 'running' && t.timerStartedAt) {
+    return base + (Date.now() - new Date(t.timerStartedAt).getTime()) / 1000;
+  }
+  return base;
+}
+function formatHMS(totalSeconds) {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const h = String(Math.floor(s / 3600)).padStart(2, '0');
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+  const sec = String(s % 60).padStart(2, '0');
+  return h + ':' + m + ':' + sec;
+}
+function formatDuration(totalSeconds) {
+  const s = Math.max(0, Math.round(totalSeconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return h + 'h ' + m + 'm';
+  const sec = s % 60;
+  if (m > 0) return m + 'm ' + sec + 's';
+  return sec + 's';
+}
+function finalizeTaskTimer(t) {
+  if (t.timerState === 'running' && t.timerStartedAt) {
+    t.accumulatedSeconds = (t.accumulatedSeconds || 0) + (Date.now() - new Date(t.timerStartedAt).getTime()) / 1000;
+  }
+  t.timerState = 'stopped';
+  t.timerStartedAt = null;
+  return t;
+}
+
 function renderTaskCard(id, t) {
   const overdue = isTaskOverdue(t);
   const dueToday = isTaskDueToday(t);
@@ -846,6 +886,19 @@ function renderTaskCard(id, t) {
   const dueClass = overdue ? 'due-overdue' : (dueToday ? 'due-today' : '');
   const priorityLabel = t.priority.charAt(0).toUpperCase() + t.priority.slice(1);
   const statusLabel = t.status === 'todo' ? 'To Do' : (t.status === 'inprogress' ? 'In Progress' : 'Done');
+  const timerRunning = t.timerState === 'running';
+  const elapsed = getTaskElapsedSeconds(t);
+  let timerRow;
+  if (t.status === 'done') {
+    timerRow = '<div class="timer-row done-time"><span class="timer-display">⏱ Time logged: ' + formatDuration(t.accumulatedSeconds || 0) + '</span></div>';
+  } else {
+    timerRow = '<div class="timer-row">' +
+      '<span class="timer-display' + (timerRunning ? ' running' : '') + '" data-timer-id="' + id + '">⏱ ' + formatHMS(elapsed) + '</span>' +
+      (timerRunning
+        ? '<button class="timer-btn pause" data-action="pause" data-id="' + id + '">⏸ Pause</button>'
+        : '<button class="timer-btn start" data-action="start" data-id="' + id + '">▶ ' + ((t.accumulatedSeconds || 0) > 0 ? 'Resume' : 'Start') + '</button>') +
+    '</div>';
+  }
   return '<div class="task-card" data-id="' + id + '">' +
     '<div class="task-card-top">' +
       '<span class="priority-badge priority-' + t.priority + '">' + priorityLabel + '</span>' +
@@ -862,6 +915,7 @@ function renderTaskCard(id, t) {
       (t.dueDate ? '<span class="due-label ' + dueClass + '">📅 ' + dueLabel + '</span>' : '') +
     '</div>' +
     (t.notes ? '<div class="task-notes">' + escapeHtml(t.notes) + '</div>' : '') +
+    timerRow +
     '<div class="task-actions">' +
       (t.status !== 'done' ? '<button class="task-btn done" data-action="done" data-id="' + id + '">✓ Done</button>' : '') +
       '<button class="task-btn edit" data-action="edit" data-id="' + id + '">✏️ Edit</button>' +
@@ -959,6 +1013,14 @@ document.getElementById('taskModalSaveBtn').addEventListener('click', () => {
   const id = taskEditingId || ('t_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
   const existing = tasks[id] || {};
   const status = document.getElementById('taskStatusInput').value;
+  let timerState = existing.timerState || 'stopped';
+  let accumulatedSeconds = existing.accumulatedSeconds || 0;
+  let timerStartedAt = existing.timerStartedAt || null;
+  if (status === 'done' && timerState === 'running' && timerStartedAt) {
+    accumulatedSeconds += (Date.now() - new Date(timerStartedAt).getTime()) / 1000;
+    timerState = 'stopped';
+    timerStartedAt = null;
+  }
   tasks[id] = {
     title: title,
     project: document.getElementById('taskProjectInput').value.trim(),
@@ -967,7 +1029,10 @@ document.getElementById('taskModalSaveBtn').addEventListener('click', () => {
     dueDate: document.getElementById('taskDueDateInput').value,
     notes: document.getElementById('taskNotesInput').value.trim(),
     createdAt: existing.createdAt || new Date().toISOString(),
-    completedAt: status === 'done' ? (existing.completedAt || new Date().toISOString()) : null
+    completedAt: status === 'done' ? (existing.completedAt || new Date().toISOString()) : null,
+    timerState: timerState,
+    accumulatedSeconds: accumulatedSeconds,
+    timerStartedAt: timerStartedAt
   };
   saveTasksData();
   renderTasks();
@@ -995,11 +1060,24 @@ document.getElementById('taskList').addEventListener('click', (e) => {
   const id = btn.dataset.id;
   const action = btn.dataset.action;
   if (!tasks[id]) return;
+  const t = tasks[id];
   if (action === 'done') {
-    tasks[id].status = 'done';
-    tasks[id].completedAt = new Date().toISOString();
+    finalizeTaskTimer(t);
+    t.status = 'done';
+    t.completedAt = new Date().toISOString();
     saveTasksData(); renderTasks(); renderTodayTasks();
-    showMsg('Task marked as done ✅');
+    showMsg('Task marked as done ✅ — time logged: ' + formatDuration(t.accumulatedSeconds || 0));
+  } else if (action === 'start') {
+    if (t.timerState === 'running') return;
+    t.timerState = 'running';
+    t.timerStartedAt = new Date().toISOString();
+    saveTasksData(); renderTasks();
+  } else if (action === 'pause') {
+    if (t.timerState !== 'running' || !t.timerStartedAt) return;
+    t.accumulatedSeconds = (t.accumulatedSeconds || 0) + (Date.now() - new Date(t.timerStartedAt).getTime()) / 1000;
+    t.timerState = 'paused';
+    t.timerStartedAt = null;
+    saveTasksData(); renderTasks();
   } else if (action === 'edit') {
     openTaskModal(id);
   } else if (action === 'delete') {
@@ -1015,10 +1093,23 @@ document.getElementById('taskList').addEventListener('change', (e) => {
   if (!sel) return;
   const id = sel.dataset.id;
   if (!tasks[id]) return;
-  tasks[id].status = sel.value;
-  tasks[id].completedAt = sel.value === 'done' ? new Date().toISOString() : null;
+  const t = tasks[id];
+  const newStatus = sel.value;
+  if (newStatus === 'done') finalizeTaskTimer(t);
+  t.status = newStatus;
+  t.completedAt = newStatus === 'done' ? new Date().toISOString() : null;
   saveTasksData(); renderTasks(); renderTodayTasks();
 });
+
+// Live-updating clock for running task timers (updates text only, no full re-render)
+setInterval(() => {
+  document.querySelectorAll('.timer-display.running').forEach(el => {
+    const id = el.dataset.timerId;
+    const t = tasks[id];
+    if (!t || t.timerState !== 'running') return;
+    el.textContent = '⏱ ' + formatHMS(getTaskElapsedSeconds(t));
+  });
+}, 1000);
 // ================= End Tasks feature =================
 
 document.getElementById('btnIn').addEventListener('click', () => {
@@ -1160,11 +1251,12 @@ document.getElementById('exportBtn').addEventListener('click', () => {
           'Due Date': t.dueDate || '',
           'Overdue': isTaskOverdue(t) ? 'Yes' : 'No',
           'Notes': t.notes || '',
-          'Completed At': t.completedAt ? new Date(t.completedAt).toLocaleString('en-US') : ''
+          'Completed At': t.completedAt ? new Date(t.completedAt).toLocaleString('en-US') : '',
+          'Time Logged': formatDuration(getTaskElapsedSeconds(t))
         };
       });
       const wsTasks = XLSX.utils.json_to_sheet(taskRows);
-      wsTasks['!cols'] = [{ wch: 26 }, { wch: 18 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 9 }, { wch: 32 }, { wch: 18 }];
+      wsTasks['!cols'] = [{ wch: 26 }, { wch: 18 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 9 }, { wch: 32 }, { wch: 18 }, { wch: 12 }];
       XLSX.utils.book_append_sheet(wb, wsTasks, 'Tasks');
     }
 
