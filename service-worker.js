@@ -1,4 +1,4 @@
-const CACHE_NAME = 'attendance-cache-v2';
+const CACHE_NAME = 'attendance-cache-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -39,6 +39,18 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached);
       return cached || fetchPromise;
+    })
+  );
+});
+
+// Allows the page to request notification display via the service worker,
+// which is more reliable for installed PWAs than a page-level Notification.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window' }).then((clientList) => {
+      if (clientList.length > 0) return clientList[0].focus();
+      return clients.openWindow('./');
     })
   );
 });

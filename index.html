@@ -15,26 +15,38 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
     background: linear-gradient(135deg, #0f172a, #1e293b);
     min-height: 100vh;
-    padding: 24px 16px;
-    padding-top: max(24px, env(safe-area-inset-top));
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
     color: #e2e8f0;
+    padding-bottom: 84px;
   }
-  .container { max-width: 560px; margin: 0 auto; }
-  .header { text-align: center; margin-bottom: 20px; position: relative; }
-  .header h1 { font-size: 22px; font-weight: 700; color: #f1f5f9; }
-  .header p { font-size: 14px; color: #94a3b8; margin-top: 4px; }
-  .settings-btn {
-    position: absolute; top: 0; right: 0;
-    background: #1e293b; border: 1px solid #334155; color: #94a3b8;
-    width: 36px; height: 36px; border-radius: 10px; font-size: 16px;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  .container { max-width: 560px; margin: 0 auto; padding: 16px 16px 8px; }
+
+  .topbar {
+    max-width: 560px; margin: 0 auto; padding: 14px 16px;
+    padding-top: max(14px, env(safe-area-inset-top));
+    display: flex; align-items: center; justify-content: space-between;
   }
+  .topbar h1 { font-size: 18px; font-weight: 700; color: #f1f5f9; }
+  .topbar .mini-clock { font-size: 13px; color: #38bdf8; font-variant-numeric: tabular-nums; }
+
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: #111827; border-top: 1px solid #263449;
+    display: flex; padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tab-btn {
+    flex: 1; background: none; border: none; padding: 10px 4px 8px; border-radius: 0;
+    color: #64748b; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .tab-btn .icon { font-size: 19px; }
+  .tab-btn.active { color: #38bdf8; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
 
   .install-banner {
     background: #0c4a6e; border: 1px solid #0369a1; color: #bae6fd;
@@ -52,6 +64,10 @@
   .warning-banner.show { display: block; }
   .warning-banner b { color: #fde68a; }
 
+  .leave-banner { background: #172554; border: 1px solid #1d4ed8; color: #bfdbfe; border-radius: 12px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px; display: none; align-items: center; justify-content: space-between; gap: 10px; }
+  .leave-banner.show { display: flex; }
+  .leave-banner button { background: #334155; color: #e2e8f0; border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+
   .status-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
   .status-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
   .status-row + .status-row { border-top: 1px solid #334155; }
@@ -61,10 +77,10 @@
   .status-value.hours { color: #38bdf8; font-variant-numeric: tabular-nums; }
   .status-value.hours.running { color: #22c55e; }
   .status-value.on-time { color: #22c55e; }
-  .status-value.late { color: #f87171; }
+  .status-value.late { color: #f97316; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 6px; vertical-align: middle; }
   .dot.on-time { background: #22c55e; }
-  .dot.late { background: #f87171; }
+  .dot.late { background: #f97316; }
 
   .note-row { padding-top: 10px; margin-top: 4px; border-top: 1px solid #334155; }
   .note-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
@@ -82,20 +98,26 @@
   .btn-in { background: #22c55e; color: #052e16; }
   .btn-out { background: #ef4444; color: #450a0a; }
 
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-  .export-btn, .edit-today-btn { padding: 13px; border-radius: 12px; font-size: 13.5px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .export-btn, .edit-today-btn, .leave-today-btn { padding: 13px; border-radius: 12px; font-size: 13.5px; }
   .export-btn { background: #0ea5e9; color: #082f49; }
-  .edit-today-btn { background: #334155; color: #e2e8f0; }
+  .edit-today-btn, .leave-today-btn { background: #334155; color: #e2e8f0; }
 
   .msg { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 12px; min-height: 18px; }
+  .error-msg { color: #f87171; font-size: 12.5px; margin-top: 6px; min-height: 16px; }
 
-  .stats-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-  .stats-header { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .stat-box { background: #0f172a; border: 1px solid #29394f; border-radius: 12px; padding: 12px 8px; text-align: center; }
-  .stat-value { font-size: 18px; font-weight: 700; color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .card-header { font-size: 15px; font-weight: 700; color: #f1f5f9; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .section-title { font-size: 13px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin: 20px 0 10px; }
+  .section-title:first-child { margin-top: 0; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-box { background: #0f172a; border: 1px solid #29394f; border-radius: 12px; padding: 14px 10px; text-align: center; }
+  .stat-value { font-size: 20px; font-weight: 700; color: #38bdf8; font-variant-numeric: tabular-nums; }
   .stat-value.warn { color: #f87171; }
-  .stat-label { font-size: 10.5px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
+  .stat-value.leave { color: #60a5fa; }
+  .stat-label { font-size: 11px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
 
   .history { background: #1e293b; border: 1px solid #334155; border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
   .history-header { padding: 14px 18px; font-size: 15px; font-weight: 700; color: #f1f5f9; border-bottom: 1px solid #334155; display:flex; justify-content:space-between; align-items:center; gap: 8px; }
@@ -110,12 +132,38 @@
   tr { cursor: pointer; }
   tr:active { background: #263449; }
   .missing { color: #f87171; font-weight: 600; }
+  .badge { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+  .badge.leave { background: #1d4ed8; color: #dbeafe; }
+  .badge.holiday { background: #7e22ce; color: #f3e8ff; }
   .note-dot { font-size: 13px; }
   .empty-state { text-align: center; padding: 24px; color: #64748b; font-size: 14px; }
   .loading { text-align: center; padding: 20px; color: #64748b; }
   .footer-note { text-align: center; font-size: 11px; color: #475569; margin-top: 16px; }
 
-  /* Modal */
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .cal-nav button { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; width: 36px; height: 36px; padding: 0; border-radius: 10px; font-size: 15px; }
+  .cal-nav .cal-month-label { font-size: 15px; font-weight: 700; color: #f1f5f9; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { text-align: center; font-size: 10.5px; color: #64748b; padding-bottom: 6px; font-weight: 600; }
+  .cal-cell { aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12.5px; background: #0f172a; border: 1px solid #1e293b; color: #cbd5e1; position: relative; }
+  .cal-cell.empty { background: transparent; border: none; }
+  .cal-cell.today { border: 1.5px solid #38bdf8; }
+  .cal-cell .cal-day-num { font-weight: 600; }
+  .cal-cell .cal-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 3px; }
+  .cal-cell.status-ontime { background: rgba(34,197,94,0.18); }
+  .cal-cell.status-ontime .cal-dot { background: #22c55e; }
+  .cal-cell.status-late { background: rgba(249,115,22,0.18); }
+  .cal-cell.status-late .cal-dot { background: #f97316; }
+  .cal-cell.status-missing { background: rgba(239,68,68,0.18); }
+  .cal-cell.status-missing .cal-dot { background: #ef4444; }
+  .cal-cell.status-leave { background: rgba(59,130,246,0.18); }
+  .cal-cell.status-leave .cal-dot { background: #3b82f6; }
+  .cal-cell.status-holiday { background: rgba(168,85,247,0.18); }
+  .cal-cell.status-holiday .cal-dot { background: #a855f7; }
+  .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: 11px; color: #94a3b8; }
+  .cal-legend span { display: flex; align-items: center; gap: 5px; }
+  .cal-legend .sw { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none;
     align-items: flex-end; justify-content: center; z-index: 100;
@@ -128,159 +176,215 @@
   .modal-title { font-size: 16px; font-weight: 700; color: #f1f5f9; margin-bottom: 16px; }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 12.5px; color: #94a3b8; margin-bottom: 6px; }
-  .field input[type="date"], .field input[type="time"], .field textarea {
+  .field input[type="date"], .field input[type="time"], .field input[type="number"], .field select, .field textarea {
     width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0;
     border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit;
   }
   .field textarea { resize: none; }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .type-toggle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .type-toggle button { padding: 10px 4px; font-size: 12.5px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; color: #94a3b8; }
+  .type-toggle button.active { background: #0369a1; border-color: #0ea5e9; color: #e0f2fe; }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
   .modal-actions button { flex: 1; padding: 13px; border-radius: 12px; font-size: 14px; }
   .btn-cancel { background: #334155; color: #cbd5e1; }
   .btn-save { background: #22c55e; color: #052e16; }
   .btn-delete { background: #7f1d1d; color: #fecaca; flex: 0 0 auto; padding: 13px 16px; }
 
-  .settings-panel { display: none; }
-  .settings-panel.show { display: block; }
+  .settings-item { margin-bottom: 18px; }
+  .settings-item-label { font-size: 13px; color: #94a3b8; margin-bottom: 8px; }
+  .settings-item-sub { font-size: 11px; color: #64748b; margin-top: 6px; line-height: 1.5; }
+  .backup-row { display: flex; gap: 10px; }
+  .backup-row button { flex: 1; padding: 13px; border-radius: 12px; font-size: 13px; background: #334155; color: #e2e8f0; }
+  .danger-btn { background: #7f1d1d; color: #fecaca; width: 100%; padding: 13px; border-radius: 12px; font-size: 13.5px; }
+  input[type="file"] { display: none; }
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
-    <h1>📋 Attendance Tracker</h1>
-    <p>Track your daily check-in and check-out</p>
-    <button class="settings-btn" id="settingsBtn">⚙️</button>
-  </div>
 
+<div class="topbar">
+  <h1>📋 Attendance Tracker</h1>
+  <div class="mini-clock" id="miniClock">--:--</div>
+</div>
+
+<div class="container">
   <div class="install-banner" id="installBanner">
     <span>Install this app on your phone for quick access</span>
     <button id="installBtn">Install</button>
   </div>
 
-  <div class="clock-card">
-    <div class="clock-time" id="clockTime">--:--:--</div>
-    <div class="clock-date" id="clockDate">--</div>
-  </div>
-
-  <div class="warning-banner" id="warningBanner"></div>
-
-  <div class="status-card">
-    <div class="status-row">
-      <span class="status-label">Today's Check-in</span>
-      <span class="status-value empty" id="todayIn">Not recorded yet</span>
+  <div class="tab-panel active" id="tab-today">
+    <div class="clock-card">
+      <div class="clock-time" id="clockTime">--:--:--</div>
+      <div class="clock-date" id="clockDate">--</div>
     </div>
-    <div class="status-row">
-      <span class="status-label">Today's Check-out</span>
-      <span class="status-value empty" id="todayOut">Not recorded yet</span>
-    </div>
-    <div class="status-row">
-      <span class="status-label">Hours Worked</span>
-      <span class="status-value hours" id="todayHours">—</span>
-    </div>
-    <div class="note-row">
-      <div class="note-label">📝 Note for today (delay reason, task, etc.)</div>
-      <textarea class="note-input" id="todayNote" rows="2" placeholder="e.g. Traffic delay, site visit at client office..."></textarea>
-      <div class="note-save" id="noteSaveMsg"></div>
-    </div>
-  </div>
 
-  <div class="buttons">
-    <button class="btn-in" id="btnIn">✅ Check In</button>
-    <button class="btn-out" id="btnOut">🚪 Check Out</button>
-  </div>
-
-  <div class="row-2">
-    <button class="edit-today-btn" id="editTodayBtn">✏️ Edit Today's Times</button>
-    <button class="export-btn" id="exportBtn">📊 Export Excel</button>
-  </div>
-
-  <div class="msg" id="msg"></div>
-
-  <div class="stats-card">
-    <div class="stats-header">
-      <span id="statsMonthLabel">This Month</span>
+    <div class="warning-banner" id="warningBanner"></div>
+    <div class="leave-banner" id="leaveBanner">
+      <span id="leaveBannerText"></span>
+      <button id="leaveBannerEditBtn">Change</button>
     </div>
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-value" id="statTotalHours">0h</div>
-        <div class="stat-label">Total Hours</div>
+
+    <div class="status-card" id="statusCard">
+      <div class="status-row">
+        <span class="status-label">Today's Check-in</span>
+        <span class="status-value empty" id="todayIn">Not recorded yet</span>
       </div>
-      <div class="stat-box">
-        <div class="stat-value" id="statAvgCheckIn">—</div>
-        <div class="stat-label">Avg. Check-in</div>
+      <div class="status-row">
+        <span class="status-label">Today's Check-out</span>
+        <span class="status-value empty" id="todayOut">Not recorded yet</span>
       </div>
-      <div class="stat-box">
-        <div class="stat-value" id="statLateDays">0</div>
-        <div class="stat-label">Late Days</div>
+      <div class="status-row">
+        <span class="status-label">Hours Worked</span>
+        <span class="status-value hours" id="todayHours">—</span>
+      </div>
+      <div class="note-row">
+        <div class="note-label">📝 Note for today (delay reason, task, etc.)</div>
+        <textarea class="note-input" id="todayNote" rows="2" placeholder="e.g. Traffic delay, site visit at client office..."></textarea>
+        <div class="note-save" id="noteSaveMsg"></div>
       </div>
     </div>
+
+    <div class="buttons">
+      <button class="btn-in" id="btnIn">✅ Check In</button>
+      <button class="btn-out" id="btnOut">🚪 Check Out</button>
+    </div>
+
+    <div class="row-3">
+      <button class="edit-today-btn" id="editTodayBtn">✏️ Edit Times</button>
+      <button class="leave-today-btn" id="leaveTodayBtn">🏖️ Mark Leave/Holiday</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
   </div>
 
-  <div class="history">
-    <div class="history-header">
-      <span>Previous Days</span>
-      <div class="header-btns">
-        <button class="add-btn" id="addDayBtn">+ Add Day</button>
-        <button class="clear-btn" id="clearBtn">Clear All</button>
+  <div class="tab-panel" id="tab-calendar">
+    <div class="card">
+      <div class="cal-nav">
+        <button id="calPrevBtn">‹</button>
+        <span class="cal-month-label" id="calMonthLabel">--</span>
+        <button id="calNextBtn">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend">
+        <span><i class="sw" style="background:#22c55e"></i>On time</span>
+        <span><i class="sw" style="background:#f97316"></i>Late</span>
+        <span><i class="sw" style="background:#ef4444"></i>Missing check-out</span>
+        <span><i class="sw" style="background:#3b82f6"></i>Leave</span>
+        <span><i class="sw" style="background:#a855f7"></i>Holiday</span>
       </div>
     </div>
-    <div id="historyBody">
-      <div class="loading">Loading...</div>
+
+    <div class="history">
+      <div class="history-header">
+        <span>Day List</span>
+        <div class="header-btns">
+          <button class="add-btn" id="addDayBtn">+ Add Day</button>
+        </div>
+      </div>
+      <div id="historyBody"><div class="loading">Loading...</div></div>
     </div>
+    <div class="footer-note">Tap any day to edit, mark leave/holiday, or add a note</div>
   </div>
 
-  <div class="footer-note">Works fully offline · Data stays on this device · Tap a row to edit</div>
+  <div class="tab-panel" id="tab-dashboard">
+    <div class="card">
+      <div class="card-header"><span id="statsMonthLabel">This Month</span></div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-value" id="statTotalHours">0h</div><div class="stat-label">Total Hours</div></div>
+        <div class="stat-box"><div class="stat-value" id="statAttendanceDays">0</div><div class="stat-label">Attendance Days</div></div>
+        <div class="stat-box"><div class="stat-value" id="statAvgHours">0h</div><div class="stat-label">Avg. Hours / Day</div></div>
+        <div class="stat-box"><div class="stat-value" id="statAvgCheckIn">—</div><div class="stat-label">Avg. Check-in Time</div></div>
+        <div class="stat-box"><div class="stat-value" id="statLateDays">0</div><div class="stat-label">Late Days</div></div>
+        <div class="stat-box"><div class="stat-value" id="statMissingDays">0</div><div class="stat-label">Missing Check-out</div></div>
+      </div>
+    </div>
+    <button class="export-btn" id="exportBtn" style="width:100%; margin-bottom:16px;">📊 Export Excel Report</button>
+  </div>
+
+  <div class="tab-panel" id="tab-settings">
+    <div class="card">
+      <div class="section-title">Attendance Rules</div>
+      <div class="settings-item">
+        <div class="settings-item-label">Expected check-in time</div>
+        <input type="time" id="settingExpectedTime">
+      </div>
+      <div class="settings-item">
+        <div class="settings-item-label">Grace period (minutes before it counts as late)</div>
+        <input type="number" id="settingGrace" min="0" max="120" step="5">
+      </div>
+      <button class="btn-save" id="settingsSaveBtn" style="width:100%; padding:13px; border-radius:12px;">Save Rules</button>
+
+      <div class="section-title">Reminders</div>
+      <div class="settings-item">
+        <div class="settings-item-label">🔔 Notify me if I forget to check in</div>
+        <button id="notifToggleBtn" style="width:100%; padding:13px; border-radius:12px; background:#334155; color:#e2e8f0; font-size:13.5px;">Enable reminder</button>
+        <div class="settings-item-sub">Fires once, starting at your expected check-in time. Works while the app/tab is open, and in the background on most Android browsers. iOS Home Screen apps have limited background notification support — keep the app open around check-in time for best results.</div>
+        <button id="testNotifBtn" style="width:100%; padding:11px; border-radius:12px; background:#0f172a; border:1px solid #334155; color:#94a3b8; font-size:12.5px; margin-top:8px;">Send test notification</button>
+      </div>
+
+      <div class="section-title">Backup &amp; Restore</div>
+      <div class="settings-item">
+        <div class="settings-item-label">Your data lives only on this device. Back it up regularly.</div>
+        <div class="backup-row">
+          <button id="backupBtn">⬇️ Backup (.json)</button>
+          <button id="restoreBtn">⬆️ Restore</button>
+        </div>
+        <input type="file" id="restoreFile" accept="application/json,.json">
+        <div class="settings-item-sub" id="restoreMsg"></div>
+      </div>
+
+      <div class="section-title">Danger Zone</div>
+      <button class="danger-btn" id="clearBtn">🗑️ Clear All Data</button>
+    </div>
+    <div class="footer-note">Works fully offline · Data stays on this device</div>
+  </div>
 </div>
 
-<!-- Settings Modal -->
-<div class="modal-overlay" id="settingsOverlay">
-  <div class="modal">
-    <div class="modal-title">⚙️ Settings</div>
-    <div class="field">
-      <label>Expected check-in time (used for late/on-time coloring)</label>
-      <input type="time" id="settingExpectedTime">
-    </div>
-    <div class="field">
-      <label>Grace period (minutes before it counts as late)</label>
-      <input type="time" id="settingGraceDummy" style="display:none">
-      <input type="number" id="settingGrace" min="0" max="120" step="5" style="width:100%; background:#0f172a; border:1px solid #334155; color:#e2e8f0; border-radius:10px; padding:10px 12px; font-size:14px;">
-    </div>
-    <div class="field">
-      <label>🔔 Reminder if you forget to check in</label>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button id="notifToggleBtn" style="flex:1; padding:12px; border-radius:10px; background:#334155; color:#e2e8f0; font-size:13.5px;">Enable reminder</button>
-      </div>
-      <div style="font-size:11px; color:#64748b; margin-top:6px;">Notifications only fire while this app is open in your browser or running in the background on Android. iOS Home Screen apps have limited background notification support.</div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" id="settingsCloseBtn">Close</button>
-      <button class="btn-save" id="settingsSaveBtn">Save</button>
-    </div>
-  </div>
+<div class="tabbar">
+  <button class="tab-btn active" data-tab="today"><span class="icon">🏠</span>Today</button>
+  <button class="tab-btn" data-tab="calendar"><span class="icon">📅</span>Calendar</button>
+  <button class="tab-btn" data-tab="dashboard"><span class="icon">📊</span>Dashboard</button>
+  <button class="tab-btn" data-tab="settings"><span class="icon">⚙️</span>Settings</button>
 </div>
 
-<!-- Edit Day Modal -->
 <div class="modal-overlay" id="editOverlay">
   <div class="modal">
     <div class="modal-title" id="editModalTitle">Edit Day</div>
+
+    <div class="field">
+      <label>Day type</label>
+      <div class="type-toggle" id="typeToggle">
+        <button type="button" data-type="workday" class="active">Workday</button>
+        <button type="button" data-type="leave">Leave</button>
+        <button type="button" data-type="holiday">Holiday</button>
+      </div>
+    </div>
+
     <div class="field" id="editDateField">
       <label>Date</label>
       <input type="date" id="editDate">
     </div>
-    <div class="field-row">
-      <div class="field">
-        <label>Check-in time</label>
-        <input type="time" id="editCheckIn">
-      </div>
-      <div class="field">
-        <label>Check-out time</label>
-        <input type="time" id="editCheckOut">
+
+    <div id="timeFields">
+      <div class="field-row">
+        <div class="field">
+          <label>Check-in time</label>
+          <input type="time" id="editCheckIn">
+        </div>
+        <div class="field">
+          <label>Check-out time</label>
+          <input type="time" id="editCheckOut">
+        </div>
       </div>
     </div>
+    <div class="error-msg" id="editError"></div>
+
     <div class="field">
       <label>Note</label>
-      <textarea id="editNote" rows="2" placeholder="e.g. Traffic delay, half day, site visit..."></textarea>
+      <textarea id="editNote" rows="2" placeholder="e.g. Traffic delay, half day, annual leave, Eid holiday..."></textarea>
     </div>
+
     <div class="modal-actions">
       <button class="btn-cancel" id="editCancelBtn">Cancel</button>
       <button class="btn-delete" id="editDeleteBtn">Delete</button>
@@ -295,141 +399,137 @@ const SETTINGS_KEY = 'attendance-settings';
 let records = {};
 let settings = { expectedTime: '09:00', grace: 10, remindersOn: false, lastNotifiedDate: null };
 let tickInterval = null;
-let editingKey = null; // which day the edit modal is currently editing
+let editingKey = null;
+let editingType = 'workday';
+let calOffset = 0;
 
 function todayKey(d = new Date()) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
-
-function formatTime(d) {
-  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-}
-
-function formatDateLabel(key) {
-  const d = new Date(key + 'T00:00:00');
-  return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-}
-
+function formatTime(d) { return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }); }
+function formatDateLabel(key) { return new Date(key + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); }
 function hoursBetween(isoIn, isoOut) {
   const ms = new Date(isoOut) - new Date(isoIn);
   if (isNaN(ms) || ms < 0) return null;
   const totalMin = Math.floor(ms / 60000);
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  return `${h}h ${m}m`;
+  return `${Math.floor(totalMin / 60)}h ${totalMin % 60}m`;
 }
-
 function hoursDecimalValue(isoIn, isoOut) {
   const ms = new Date(isoOut) - new Date(isoIn);
-  if (isNaN(ms) || ms < 0) return 0;
-  return ms / 3600000;
+  return (isNaN(ms) || ms < 0) ? 0 : ms / 3600000;
 }
-
-function minutesOfDay(iso) {
-  const d = new Date(iso);
-  return d.getHours() * 60 + d.getMinutes();
-}
-
-function expectedMinutes() {
-  const [h, m] = settings.expectedTime.split(':').map(Number);
-  return h * 60 + m + (settings.grace || 0);
-}
-
-function isLate(iso) {
-  return minutesOfDay(iso) > expectedMinutes();
-}
+function minutesOfDay(iso) { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); }
+function expectedMinutes() { const parts = settings.expectedTime.split(':').map(Number); return parts[0] * 60 + parts[1] + (settings.grace || 0); }
+function isLate(iso) { return minutesOfDay(iso) > expectedMinutes(); }
 
 function updateClock() {
   const now = new Date();
   document.getElementById('clockTime').textContent = now.toLocaleTimeString('en-US', { hour12: true });
   document.getElementById('clockDate').textContent = formatDateLabel(todayKey(now));
+  document.getElementById('miniClock').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
 }
 setInterval(updateClock, 1000);
 updateClock();
 
-// ---------- Storage ----------
 function loadAll() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    records = raw ? JSON.parse(raw) : {};
-  } catch (e) { records = {}; }
-  try {
-    const rawS = localStorage.getItem(SETTINGS_KEY);
-    if (rawS) settings = Object.assign(settings, JSON.parse(rawS));
-  } catch (e) {}
+  try { const raw = localStorage.getItem(STORAGE_KEY); records = raw ? JSON.parse(raw) : {}; } catch (e) { records = {}; }
+  try { const rawS = localStorage.getItem(SETTINGS_KEY); if (rawS) settings = Object.assign(settings, JSON.parse(rawS)); } catch (e) {}
   render();
 }
-function saveRecords() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
-  catch (e) { showMsg('An error occurred while saving. Please try again.'); }
-}
-function saveSettings() {
-  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
-}
-
+function saveRecords() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) { showMsg('An error occurred while saving. Please try again.'); } }
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
 function showMsg(text) {
   const el = document.getElementById('msg');
   el.textContent = text;
   setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 3000);
 }
 
-// ---------- Render ----------
+function getDayStatus(key, rec, isToday) {
+  if (!rec) return 'none';
+  if (rec.type === 'leave') return 'leave';
+  if (rec.type === 'holiday') return 'holiday';
+  if (!rec.checkIn) return 'none';
+  const late = rec.checkInISO ? isLate(rec.checkInISO) : false;
+  if (!rec.checkOut) return isToday ? (late ? 'late' : 'ontime') : 'missing';
+  return late ? 'late' : 'ontime';
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'calendar') renderCalendar();
+    if (btn.dataset.tab === 'dashboard') renderStats();
+  });
+});
+
 function render() {
   const key = todayKey();
   const today = records[key];
-
   const inEl = document.getElementById('todayIn');
   const outEl = document.getElementById('todayOut');
   const hoursEl = document.getElementById('todayHours');
   const btnIn = document.getElementById('btnIn');
   const btnOut = document.getElementById('btnOut');
   const noteEl = document.getElementById('todayNote');
+  const leaveBanner = document.getElementById('leaveBanner');
+  const statusCard = document.getElementById('statusCard');
 
   if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
 
-  inEl.classList.remove('on-time', 'late');
-  if (today && today.checkIn) {
-    const lateFlag = today.checkInISO ? isLate(today.checkInISO) : false;
-    inEl.innerHTML = today.checkIn + `<span class="dot ${lateFlag ? 'late' : 'on-time'}"></span>`;
-    inEl.classList.remove('empty');
-    inEl.classList.add(lateFlag ? 'late' : 'on-time');
-    btnIn.disabled = true;
+  const isLeaveOrHoliday = today && (today.type === 'leave' || today.type === 'holiday');
+  if (isLeaveOrHoliday) {
+    leaveBanner.classList.add('show');
+    document.getElementById('leaveBannerText').textContent =
+      (today.type === 'leave' ? '🏖️ Today is marked as Leave.' : '🎉 Today is marked as a Holiday.') + (today.note ? ' — ' + today.note : '');
+    statusCard.style.display = 'none';
+    btnIn.disabled = true; btnOut.disabled = true;
   } else {
-    inEl.textContent = 'Not recorded yet';
-    inEl.classList.add('empty');
-    btnIn.disabled = false;
-  }
+    leaveBanner.classList.remove('show');
+    statusCard.style.display = 'block';
 
-  if (today && today.checkOut) {
-    outEl.textContent = today.checkOut;
-    outEl.classList.remove('empty');
-    btnOut.disabled = true;
-  } else {
-    outEl.textContent = 'Not recorded yet';
-    outEl.classList.add('empty');
-    btnOut.disabled = !today || !today.checkIn;
-  }
+    inEl.classList.remove('on-time', 'late');
+    if (today && today.checkIn) {
+      const lateFlag = today.checkInISO ? isLate(today.checkInISO) : false;
+      inEl.innerHTML = today.checkIn + '<span class="dot ' + (lateFlag ? 'late' : 'on-time') + '"></span>';
+      inEl.classList.remove('empty');
+      inEl.classList.add(lateFlag ? 'late' : 'on-time');
+      btnIn.disabled = true;
+    } else {
+      inEl.textContent = 'Not recorded yet';
+      inEl.classList.add('empty');
+      btnIn.disabled = false;
+    }
 
-  if (today && today.checkInISO && today.checkOutISO) {
-    hoursEl.textContent = hoursBetween(today.checkInISO, today.checkOutISO);
-    hoursEl.classList.remove('running');
-  } else if (today && today.checkInISO) {
-    hoursEl.classList.add('running');
-    const tick = () => { hoursEl.textContent = hoursBetween(today.checkInISO, new Date().toISOString()) + ' (running)'; };
-    tick();
-    tickInterval = setInterval(tick, 1000);
-  } else {
-    hoursEl.textContent = '—';
-    hoursEl.classList.remove('running');
+    if (today && today.checkOut) {
+      outEl.textContent = today.checkOut;
+      outEl.classList.remove('empty');
+      btnOut.disabled = true;
+    } else {
+      outEl.textContent = 'Not recorded yet';
+      outEl.classList.add('empty');
+      btnOut.disabled = !today || !today.checkIn;
+    }
+
+    if (today && today.checkInISO && today.checkOutISO) {
+      hoursEl.textContent = hoursBetween(today.checkInISO, today.checkOutISO);
+      hoursEl.classList.remove('running');
+    } else if (today && today.checkInISO) {
+      hoursEl.classList.add('running');
+      const tick = () => { hoursEl.textContent = hoursBetween(today.checkInISO, new Date().toISOString()) + ' (running)'; };
+      tick();
+      tickInterval = setInterval(tick, 1000);
+    } else {
+      hoursEl.textContent = '—';
+      hoursEl.classList.remove('running');
+    }
   }
 
   noteEl.value = (today && today.note) ? today.note : '';
-
   renderWarnings();
-  renderStats();
   renderHistory();
 }
 
@@ -439,18 +539,19 @@ function renderWarnings() {
   const todayK = todayKey();
   const now = new Date();
 
-  const missingDays = keys.filter(k => k !== todayK && records[k].checkIn && !records[k].checkOut);
+  const missingDays = keys.filter(k => {
+    const r = records[k];
+    return k !== todayK && r.checkIn && !r.checkOut && r.type !== 'leave' && r.type !== 'holiday';
+  });
   const todayRec = records[todayK];
-  const lateToday = todayRec && todayRec.checkIn && !todayRec.checkOut && now.getHours() >= 20;
+  const lateToday = todayRec && todayRec.checkIn && !todayRec.checkOut && todayRec.type !== 'leave' && todayRec.type !== 'holiday' && now.getHours() >= 20;
 
   let msgs = [];
   if (missingDays.length > 0) {
     const labels = missingDays.map(k => new Date(k + 'T00:00:00').toLocaleDateString('en-US', { day: '2-digit', month: '2-digit' }));
-    msgs.push(`⚠️ <b>Missing check-out</b> on: ${labels.join(', ')}`);
+    msgs.push('⚠️ <b>Missing check-out</b> on: ' + labels.join(', '));
   }
-  if (lateToday) {
-    msgs.push(`⏰ It's getting late and you haven't <b>checked out today</b> yet — don't forget before you leave.`);
-  }
+  if (lateToday) msgs.push("⏰ It's getting late and you haven't <b>checked out today</b> yet — don't forget before you leave.");
 
   if (msgs.length > 0) { banner.innerHTML = msgs.join('<br>'); banner.classList.add('show'); }
   else { banner.classList.remove('show'); banner.innerHTML = ''; }
@@ -458,79 +559,114 @@ function renderWarnings() {
 
 function renderStats() {
   const now = new Date();
-  const ym = todayKey(now).slice(0, 7); // YYYY-MM
-  const monthLabel = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  document.getElementById('statsMonthLabel').textContent = monthLabel;
+  const ym = todayKey(now).slice(0, 7);
+  document.getElementById('statsMonthLabel').textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   const monthKeys = Object.keys(records).filter(k => k.startsWith(ym));
-
-  let totalHours = 0;
-  let checkInMinutesList = [];
-  let lateCount = 0;
+  let totalHours = 0, attendanceDays = 0, daysWithBoth = 0, checkInMinutesList = [], lateCount = 0, missingCount = 0;
+  const todayK = todayKey();
 
   monthKeys.forEach(k => {
     const r = records[k];
-    if (r.checkInISO && r.checkOutISO) totalHours += hoursDecimalValue(r.checkInISO, r.checkOutISO);
-    if (r.checkInISO) {
+    if (r.type === 'leave' || r.type === 'holiday') return;
+    if (r.checkIn) {
+      attendanceDays++;
       checkInMinutesList.push(minutesOfDay(r.checkInISO));
       if (isLate(r.checkInISO)) lateCount++;
+      if (r.checkOut) {
+        totalHours += hoursDecimalValue(r.checkInISO, r.checkOutISO);
+        daysWithBoth++;
+      } else if (k !== todayK) {
+        missingCount++;
+      }
     }
   });
 
   document.getElementById('statTotalHours').textContent = totalHours.toFixed(1) + 'h';
+  document.getElementById('statAttendanceDays').textContent = attendanceDays;
+  document.getElementById('statAvgHours').textContent = (daysWithBoth > 0 ? (totalHours / daysWithBoth).toFixed(1) : '0') + 'h';
 
   const avgEl = document.getElementById('statAvgCheckIn');
   if (checkInMinutesList.length > 0) {
     const avgMin = Math.round(checkInMinutesList.reduce((a, b) => a + b, 0) / checkInMinutesList.length);
-    const h24 = Math.floor(avgMin / 60), m = avgMin % 60;
-    const d = new Date(); d.setHours(h24, m, 0, 0);
+    const d = new Date(); d.setHours(Math.floor(avgMin / 60), avgMin % 60, 0, 0);
     avgEl.textContent = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-  } else {
-    avgEl.textContent = '—';
-  }
+  } else { avgEl.textContent = '—'; }
 
   const lateEl = document.getElementById('statLateDays');
-  lateEl.textContent = lateCount;
-  lateEl.classList.toggle('warn', lateCount > 0);
+  lateEl.textContent = lateCount; lateEl.classList.toggle('warn', lateCount > 0);
+  const missEl = document.getElementById('statMissingDays');
+  missEl.textContent = missingCount; missEl.classList.toggle('warn', missingCount > 0);
 }
 
 function renderHistory() {
   const body = document.getElementById('historyBody');
   const keys = Object.keys(records).sort().reverse();
-
-  if (keys.length === 0) {
-    body.innerHTML = '<div class="empty-state">No records yet</div>';
-    return;
-  }
+  if (keys.length === 0) { body.innerHTML = '<div class="empty-state">No records yet</div>'; return; }
 
   let html = '<table><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Hours</th><th></th></tr></thead><tbody>';
   for (const k of keys) {
     const r = records[k];
     const label = new Date(k + 'T00:00:00').toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    if (r.type === 'leave' || r.type === 'holiday') {
+      const badge = r.type === 'leave' ? '<span class="badge leave">Leave</span>' : '<span class="badge holiday">Holiday</span>';
+      html += '<tr data-key="' + k + '"><td>' + label + '</td><td colspan="3">' + badge + '</td><td>' + (r.note ? '📝' : '') + '</td></tr>';
+      continue;
+    }
     let inCell = '—';
     if (r.checkIn) {
       const lateFlag = r.checkInISO ? isLate(r.checkInISO) : false;
-      inCell = `<span style="color:${lateFlag ? '#f87171' : '#22c55e'}">${r.checkIn}</span>`;
+      inCell = '<span style="color:' + (lateFlag ? '#f97316' : '#22c55e') + '">' + r.checkIn + '</span>';
     }
     const outCell = r.checkOut ? r.checkOut : (r.checkIn ? '<span class="missing">Missing</span>' : '—');
     let hoursCell = '—';
     if (r.checkInISO && r.checkOutISO) hoursCell = hoursBetween(r.checkInISO, r.checkOutISO);
     const noteDot = r.note ? '<span class="note-dot">📝</span>' : '';
-    html += `<tr data-key="${k}"><td>${label}</td><td>${inCell}</td><td>${outCell}</td><td>${hoursCell}</td><td>${noteDot}</td></tr>`;
+    html += '<tr data-key="' + k + '"><td>' + label + '</td><td>' + inCell + '</td><td>' + outCell + '</td><td>' + hoursCell + '</td><td>' + noteDot + '</td></tr>';
   }
   html += '</tbody></table>';
   body.innerHTML = html;
-
-  body.querySelectorAll('tr[data-key]').forEach(tr => {
-    tr.addEventListener('click', () => openEditModal(tr.getAttribute('data-key')));
-  });
+  body.querySelectorAll('tr[data-key]').forEach(tr => tr.addEventListener('click', () => openEditModal(tr.getAttribute('data-key'))));
 }
 
-// ---------- Check in / out ----------
+function renderCalendar() {
+  const base = new Date();
+  base.setDate(1);
+  base.setMonth(base.getMonth() + calOffset);
+  const year = base.getFullYear(), month = base.getMonth();
+  document.getElementById('calMonthLabel').textContent = base.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayK = todayKey();
+
+  const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = dows.map(d => '<div class="cal-dow">' + d + '</div>').join('');
+
+  for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell empty"></div>';
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const key = year + '-' + String(month + 1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+    const status = getDayStatus(key, records[key], key === todayK);
+    const statusClass = status === 'none' ? '' : 'status-' + status;
+    const todayClass = key === todayK ? 'today' : '';
+    const dotHtml = status !== 'none' ? '<div class="cal-dot"></div>' : '';
+    html += '<div class="cal-cell ' + statusClass + ' ' + todayClass + '" data-key="' + key + '"><div class="cal-day-num">' + day + '</div>' + dotHtml + '</div>';
+  }
+
+  document.getElementById('calGrid').innerHTML = html;
+  document.querySelectorAll('.cal-cell[data-key]').forEach(cell => {
+    cell.addEventListener('click', () => openEditModal(cell.getAttribute('data-key')));
+  });
+}
+document.getElementById('calPrevBtn').addEventListener('click', () => { calOffset--; renderCalendar(); });
+document.getElementById('calNextBtn').addEventListener('click', () => { calOffset++; renderCalendar(); });
+
 document.getElementById('btnIn').addEventListener('click', () => {
   const key = todayKey();
   const now = new Date();
   if (!records[key]) records[key] = {};
+  if (records[key].type === 'leave' || records[key].type === 'holiday') { showMsg('Today is marked as Leave/Holiday. Change it first to check in.'); return; }
   if (records[key].checkIn) return;
   records[key].checkIn = formatTime(now);
   records[key].checkInISO = now.toISOString();
@@ -542,24 +678,25 @@ document.getElementById('btnIn').addEventListener('click', () => {
 document.getElementById('btnOut').addEventListener('click', () => {
   const key = todayKey();
   const now = new Date();
-  if (!records[key] || !records[key].checkIn) { showMsg('You need to check in first'); return; }
-  if (records[key].checkOut) return;
-  records[key].checkOut = formatTime(now);
-  records[key].checkOutISO = now.toISOString();
+  const rec = records[key];
+  if (!rec || !rec.checkIn) { showMsg('You need to check in first'); return; }
+  if (rec.checkOut) return;
+  if (new Date(now.toISOString()) < new Date(rec.checkInISO)) { showMsg('Check-out cannot be before check-in'); return; }
+  rec.checkOut = formatTime(now);
+  rec.checkOutISO = now.toISOString();
   render();
   saveRecords();
   showMsg('Check-out recorded successfully ✅');
 });
 
 document.getElementById('clearBtn').addEventListener('click', () => {
-  if (!confirm('Are you sure you want to clear all records?')) return;
+  if (!confirm('Are you sure you want to permanently delete ALL attendance data? This cannot be undone. Consider backing up first.')) return;
   records = {};
   saveRecords();
   render();
   showMsg('All records cleared');
 });
 
-// ---------- Today's note (auto-save) ----------
 let noteTimer = null;
 document.getElementById('todayNote').addEventListener('input', (e) => {
   const key = todayKey();
@@ -567,46 +704,95 @@ document.getElementById('todayNote').addEventListener('input', (e) => {
   records[key].note = e.target.value;
   clearTimeout(noteTimer);
   document.getElementById('noteSaveMsg').textContent = '';
-  noteTimer = setTimeout(() => {
-    saveRecords();
-    document.getElementById('noteSaveMsg').textContent = 'Saved ✓';
-    renderHistory();
-  }, 600);
+  noteTimer = setTimeout(() => { saveRecords(); document.getElementById('noteSaveMsg').textContent = 'Saved ✓'; renderHistory(); }, 600);
 });
 
-// ---------- Export ----------
+document.getElementById('leaveTodayBtn').addEventListener('click', () => openEditModal(todayKey()));
+document.getElementById('leaveBannerEditBtn').addEventListener('click', () => openEditModal(todayKey()));
+
 document.getElementById('exportBtn').addEventListener('click', () => {
   const keys = Object.keys(records).sort();
   if (keys.length === 0) { showMsg('No records to export'); return; }
   if (typeof XLSX === 'undefined') { showMsg('Export needs an internet connection the first time'); return; }
 
-  const rows = keys.map(k => {
+  const detailRows = keys.map(k => {
     const r = records[k];
     const dateLabel = new Date(k + 'T00:00:00').toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    if (r.type === 'leave' || r.type === 'holiday') {
+      return { 'Date': dateLabel, 'Day Type': r.type === 'leave' ? 'Leave' : 'Holiday', 'Check-in': '', 'Status': '', 'Check-out': '', 'Hours': '', 'Note': r.note || '' };
+    }
     let hoursDec = '';
     if (r.checkInISO && r.checkOutISO) hoursDec = hoursDecimalValue(r.checkInISO, r.checkOutISO).toFixed(2);
     const lateFlag = r.checkInISO ? (isLate(r.checkInISO) ? 'Late' : 'On time') : '';
     return {
-      'Date': dateLabel,
-      'Check-in': r.checkIn || '',
-      'Status': lateFlag,
-      'Check-out': r.checkOut || (r.checkIn ? 'Missing' : ''),
-      'Hours': hoursDec,
-      'Note': r.note || ''
+      'Date': dateLabel, 'Day Type': 'Workday', 'Check-in': r.checkIn || '', 'Status': lateFlag,
+      'Check-out': r.checkOut || (r.checkIn ? 'Missing' : ''), 'Hours': hoursDec, 'Note': r.note || ''
     };
   });
 
+  const monthMap = {};
+  keys.forEach(k => {
+    const ym = k.slice(0, 7);
+    if (!monthMap[ym]) monthMap[ym] = { hours: 0, present: 0, late: 0, missing: 0, leave: 0, holiday: 0, checkInMins: [] };
+    const r = records[k];
+    if (r.type === 'leave') { monthMap[ym].leave++; return; }
+    if (r.type === 'holiday') { monthMap[ym].holiday++; return; }
+    if (r.checkIn) {
+      monthMap[ym].present++;
+      monthMap[ym].checkInMins.push(minutesOfDay(r.checkInISO));
+      if (isLate(r.checkInISO)) monthMap[ym].late++;
+      if (r.checkOut) monthMap[ym].hours += hoursDecimalValue(r.checkInISO, r.checkOutISO);
+      else monthMap[ym].missing++;
+    }
+  });
+
+  const summaryRows = [];
+  summaryRows.push({ 'Month': 'ATTENDANCE SUMMARY REPORT', 'Days Present': '', 'Total Hours': '', 'Avg Hours/Day': '', 'Avg Check-in': '', 'Late Days': '', 'Missing Check-out': '', 'Leave Days': '', 'Holiday Days': '' });
+  summaryRows.push({ 'Month': 'Generated: ' + new Date().toLocaleString('en-US'), 'Days Present': '', 'Total Hours': '', 'Avg Hours/Day': '', 'Avg Check-in': '', 'Late Days': '', 'Missing Check-out': '', 'Leave Days': '', 'Holiday Days': '' });
+  summaryRows.push({});
+
+  let grandHours = 0, grandPresent = 0, grandLate = 0, grandMissing = 0, grandLeave = 0, grandHoliday = 0;
+  Object.keys(monthMap).sort().forEach(ym => {
+    const m = monthMap[ym];
+    const label = new Date(ym + '-01T00:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    let avgIn = '—';
+    if (m.checkInMins.length > 0) {
+      const avgMin = Math.round(m.checkInMins.reduce((a,b)=>a+b,0) / m.checkInMins.length);
+      const d = new Date(); d.setHours(Math.floor(avgMin/60), avgMin%60, 0, 0);
+      avgIn = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+    const workedDays = m.present - m.missing;
+    summaryRows.push({
+      'Month': label, 'Days Present': m.present, 'Total Hours': m.hours.toFixed(2),
+      'Avg Hours/Day': workedDays > 0 ? (m.hours / workedDays).toFixed(2) : '0',
+      'Avg Check-in': avgIn, 'Late Days': m.late, 'Missing Check-out': m.missing,
+      'Leave Days': m.leave, 'Holiday Days': m.holiday
+    });
+    grandHours += m.hours; grandPresent += m.present; grandLate += m.late;
+    grandMissing += m.missing; grandLeave += m.leave; grandHoliday += m.holiday;
+  });
+  summaryRows.push({});
+  summaryRows.push({
+    'Month': 'TOTAL', 'Days Present': grandPresent, 'Total Hours': grandHours.toFixed(2),
+    'Avg Hours/Day': '', 'Avg Check-in': '', 'Late Days': grandLate, 'Missing Check-out': grandMissing,
+    'Leave Days': grandLeave, 'Holiday Days': grandHoliday
+  });
+
   try {
-    const ws = XLSX.utils.json_to_sheet(rows);
-    ws['!cols'] = [{ wch: 14 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 8 }, { wch: 30 }];
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Attendance');
-    XLSX.writeFile(wb, `attendance_${todayKey()}.xlsx`);
-    showMsg('File exported successfully 📊');
+    const wsSummary = XLSX.utils.json_to_sheet(summaryRows, { skipHeader: false });
+    wsSummary['!cols'] = [{ wch: 22 }, { wch: 12 }, { wch: 12 }, { wch: 13 }, { wch: 13 }, { wch: 10 }, { wch: 16 }, { wch: 11 }, { wch: 12 }];
+    XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+
+    const wsDetail = XLSX.utils.json_to_sheet(detailRows);
+    wsDetail['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 9 }, { wch: 10 }, { wch: 8 }, { wch: 30 }];
+    XLSX.utils.book_append_sheet(wb, wsDetail, 'Attendance Detail');
+
+    XLSX.writeFile(wb, 'attendance_report_' + todayKey() + '.xlsx');
+    showMsg('Report exported successfully 📊');
   } catch (e) { showMsg('An error occurred during export'); }
 });
 
-// ---------- Edit modal ----------
 const editOverlay = document.getElementById('editOverlay');
 const editDateInput = document.getElementById('editDate');
 const editCheckInInput = document.getElementById('editCheckIn');
@@ -615,15 +801,25 @@ const editNoteInput = document.getElementById('editNote');
 const editModalTitle = document.getElementById('editModalTitle');
 const editDeleteBtn = document.getElementById('editDeleteBtn');
 const editDateField = document.getElementById('editDateField');
+const editError = document.getElementById('editError');
+const timeFields = document.getElementById('timeFields');
+const typeToggle = document.getElementById('typeToggle');
 
 function isoToTimeInput(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
+function setEditingType(type) {
+  editingType = type;
+  typeToggle.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.type === type));
+  timeFields.style.display = type === 'workday' ? 'block' : 'none';
+}
+typeToggle.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setEditingType(b.dataset.type)));
 
 function openEditModal(key) {
   editingKey = key;
+  editError.textContent = '';
   const r = records[key] || {};
   editModalTitle.textContent = 'Edit ' + new Date(key + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
   editDateField.style.display = 'none';
@@ -631,59 +827,75 @@ function openEditModal(key) {
   editCheckInInput.value = isoToTimeInput(r.checkInISO);
   editCheckOutInput.value = isoToTimeInput(r.checkOutISO);
   editNoteInput.value = r.note || '';
+  setEditingType(r.type || 'workday');
   editDeleteBtn.style.display = records[key] ? 'block' : 'none';
   editOverlay.classList.add('show');
 }
-
 function openAddDayModal() {
   editingKey = null;
+  editError.textContent = '';
   editModalTitle.textContent = 'Add a Day';
   editDateField.style.display = 'block';
   editDateInput.value = todayKey();
   editCheckInInput.value = '';
   editCheckOutInput.value = '';
   editNoteInput.value = '';
+  setEditingType('workday');
   editDeleteBtn.style.display = 'none';
   editOverlay.classList.add('show');
 }
-
 document.getElementById('addDayBtn').addEventListener('click', openAddDayModal);
 document.getElementById('editTodayBtn').addEventListener('click', () => openEditModal(todayKey()));
 document.getElementById('editCancelBtn').addEventListener('click', () => editOverlay.classList.remove('show'));
 
 document.getElementById('editSaveBtn').addEventListener('click', () => {
   const key = editDateField.style.display === 'none' ? editingKey : editDateInput.value;
-  if (!key) { showMsg('Please choose a date'); return; }
+  if (!key) { editError.textContent = 'Please choose a date'; return; }
 
   const rec = records[key] || {};
-  const baseDate = key; // YYYY-MM-DD
 
-  if (editCheckInInput.value) {
-    const [h, m] = editCheckInInput.value.split(':').map(Number);
-    const d = new Date(baseDate + 'T00:00:00'); d.setHours(h, m, 0, 0);
-    rec.checkInISO = d.toISOString();
-    rec.checkIn = formatTime(d);
-  } else {
-    delete rec.checkIn; delete rec.checkInISO;
-  }
-
-  if (editCheckOutInput.value) {
-    const [h, m] = editCheckOutInput.value.split(':').map(Number);
-    const d = new Date(baseDate + 'T00:00:00'); d.setHours(h, m, 0, 0);
-    rec.checkOutISO = d.toISOString();
-    rec.checkOut = formatTime(d);
-  } else {
-    delete rec.checkOut; delete rec.checkOutISO;
-  }
-
-  rec.note = editNoteInput.value.trim();
-
-  if (!rec.checkIn && !rec.checkOut && !rec.note) {
-    delete records[key];
-  } else {
+  if (editingType !== 'workday') {
+    delete rec.checkIn; delete rec.checkInISO; delete rec.checkOut; delete rec.checkOutISO;
+    rec.type = editingType;
+    rec.note = editNoteInput.value.trim();
     records[key] = rec;
+  } else {
+    delete rec.type;
+    let newCheckInISO = null, newCheckOutISO = null;
+
+    if (editCheckInInput.value) {
+      const parts = editCheckInInput.value.split(':').map(Number);
+      const d = new Date(key + 'T00:00:00'); d.setHours(parts[0], parts[1], 0, 0);
+      newCheckInISO = d.toISOString();
+    }
+    if (editCheckOutInput.value) {
+      const parts = editCheckOutInput.value.split(':').map(Number);
+      const d = new Date(key + 'T00:00:00'); d.setHours(parts[0], parts[1], 0, 0);
+      newCheckOutISO = d.toISOString();
+    }
+
+    if (newCheckInISO && newCheckOutISO && new Date(newCheckOutISO) <= new Date(newCheckInISO)) {
+      editError.textContent = '⚠️ Check-out time must be after check-in time.';
+      return;
+    }
+    if (newCheckOutISO && !newCheckInISO) {
+      editError.textContent = '⚠️ You need a check-in time before a check-out time.';
+      return;
+    }
+
+    if (newCheckInISO) { rec.checkInISO = newCheckInISO; rec.checkIn = formatTime(new Date(newCheckInISO)); }
+    else { delete rec.checkIn; delete rec.checkInISO; }
+
+    if (newCheckOutISO) { rec.checkOutISO = newCheckOutISO; rec.checkOut = formatTime(new Date(newCheckOutISO)); }
+    else { delete rec.checkOut; delete rec.checkOutISO; }
+
+    rec.note = editNoteInput.value.trim();
+
+    if (!rec.checkIn && !rec.checkOut && !rec.note) delete records[key];
+    else records[key] = rec;
   }
 
+  editError.textContent = '';
   saveRecords();
   render();
   editOverlay.classList.remove('show');
@@ -700,21 +912,16 @@ editDeleteBtn.addEventListener('click', () => {
   showMsg('Day deleted');
 });
 
-// ---------- Settings modal ----------
-const settingsOverlay = document.getElementById('settingsOverlay');
-document.getElementById('settingsBtn').addEventListener('click', () => {
+function loadSettingsForm() {
   document.getElementById('settingExpectedTime').value = settings.expectedTime;
   document.getElementById('settingGrace').value = settings.grace;
   updateNotifBtnLabel();
-  settingsOverlay.classList.add('show');
-});
-document.getElementById('settingsCloseBtn').addEventListener('click', () => settingsOverlay.classList.remove('show'));
+}
 document.getElementById('settingsSaveBtn').addEventListener('click', () => {
   settings.expectedTime = document.getElementById('settingExpectedTime').value || '09:00';
   settings.grace = parseInt(document.getElementById('settingGrace').value, 10) || 0;
   saveSettings();
   render();
-  settingsOverlay.classList.remove('show');
   showMsg('Settings saved ✅');
 });
 
@@ -728,50 +935,96 @@ function updateNotifBtnLabel() {
     btn.style.background = '#334155'; btn.style.color = '#e2e8f0';
   }
 }
-
 document.getElementById('notifToggleBtn').addEventListener('click', async () => {
-  if (settings.remindersOn) {
-    settings.remindersOn = false;
-    saveSettings();
-    updateNotifBtnLabel();
-    return;
-  }
+  if (settings.remindersOn) { settings.remindersOn = false; saveSettings(); updateNotifBtnLabel(); return; }
   if (!('Notification' in window)) { showMsg('Notifications are not supported on this browser'); return; }
   const perm = await Notification.requestPermission();
-  if (perm === 'granted') {
-    settings.remindersOn = true;
-    saveSettings();
-    updateNotifBtnLabel();
-    showMsg('Reminders enabled 🔔');
-  } else {
-    showMsg('Notification permission denied');
-  }
+  if (perm === 'granted') { settings.remindersOn = true; saveSettings(); updateNotifBtnLabel(); showMsg('Reminders enabled 🔔'); }
+  else showMsg('Notification permission denied');
 });
 
-// Check every minute whether to fire a reminder
+function fireNotification(title, body) {
+  if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+    navigator.serviceWorker.ready.then(reg => {
+      if (reg && reg.showNotification) reg.showNotification(title, { body: body, icon: 'icon-192.png' });
+      else new Notification(title, { body: body, icon: 'icon-192.png' });
+    }).catch(() => new Notification(title, { body: body, icon: 'icon-192.png' }));
+  } else if ('Notification' in window) {
+    new Notification(title, { body: body, icon: 'icon-192.png' });
+  }
+}
+document.getElementById('testNotifBtn').addEventListener('click', async () => {
+  if (!('Notification' in window)) { showMsg('Notifications not supported on this browser'); return; }
+  if (Notification.permission !== 'granted') {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { showMsg('Notification permission denied'); return; }
+  }
+  fireNotification('Attendance Tracker', 'This is a test notification 🔔');
+});
+
 setInterval(() => {
   if (!settings.remindersOn || Notification.permission !== 'granted') return;
   const now = new Date();
   const key = todayKey(now);
   const rec = records[key];
-  if (rec && rec.checkIn) return; // already checked in
-  if (settings.lastNotifiedDate === key) return; // already notified today
+  if (rec && (rec.checkIn || rec.type === 'leave' || rec.type === 'holiday')) return;
+  if (settings.lastNotifiedDate === key) return;
 
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const [eh, em] = settings.expectedTime.split(':').map(Number);
-  const expMin = eh * 60 + em;
+  const parts = settings.expectedTime.split(':').map(Number);
+  const expMin = parts[0] * 60 + parts[1];
 
-  // fire once, starting at expected time, up to 3 hours after
   if (nowMin >= expMin && nowMin <= expMin + 180) {
-    new Notification('Attendance Tracker', { body: "You haven't checked in yet today. Don't forget!", icon: 'icon-192.png' });
+    fireNotification('Attendance Tracker', "You haven't checked in yet today. Don't forget!");
     settings.lastNotifiedDate = key;
     saveSettings();
   }
 }, 60000);
 
-loadAll();
+document.getElementById('backupBtn').addEventListener('click', () => {
+  const payload = { app: 'attendance-tracker', version: 3, exportedAt: new Date().toISOString(), records: records, settings: settings };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'attendance-backup_' + todayKey() + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showMsg('Backup file downloaded ✅');
+});
 
-// ---------- PWA install ----------
+const restoreFileInput = document.getElementById('restoreFile');
+document.getElementById('restoreBtn').addEventListener('click', () => restoreFileInput.click());
+restoreFileInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const msgEl = document.getElementById('restoreMsg');
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || typeof parsed.records !== 'object') throw new Error('bad shape');
+      const incomingCount = Object.keys(parsed.records).length;
+      if (!confirm('This backup contains ' + incomingCount + ' day(s) of data. It will be merged with your current data (matching dates get overwritten). Continue?')) {
+        restoreFileInput.value = ''; return;
+      }
+      records = Object.assign({}, records, parsed.records);
+      if (parsed.settings) settings = Object.assign(settings, parsed.settings);
+      saveRecords(); saveSettings(); render(); loadSettingsForm();
+      msgEl.style.color = '#4ade80';
+      msgEl.textContent = '✅ Restored ' + incomingCount + ' day(s) successfully.';
+      showMsg('Backup restored ✅');
+    } catch (err) {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = '⚠️ This file is not a valid backup.';
+    }
+    restoreFileInput.value = '';
+  };
+  reader.readAsText(file);
+});
+
+loadAll();
+loadSettingsForm();
+
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -788,9 +1041,7 @@ document.getElementById('installBtn').addEventListener('click', async () => {
 window.addEventListener('appinstalled', () => document.getElementById('installBanner').classList.remove('show'));
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('service-worker.js').catch(() => {});
-  });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').catch(() => {}); });
 }
 </script>
 </body>
