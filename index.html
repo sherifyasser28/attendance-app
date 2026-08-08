@@ -15,6 +15,12 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
+  :root {
+    --accent: var(--accent);
+    --accent-strong: var(--accent-strong);
+    --accent-deep: var(--accent-deep);
+    --accent-on: var(--accent-on);
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
@@ -31,7 +37,9 @@
     display: flex; align-items: center; justify-content: space-between;
   }
   .topbar h1 { font-size: 18px; font-weight: 700; color: #f1f5f9; }
-  .topbar .mini-clock { font-size: 13px; color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .topbar .mini-clock { font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .topbar-title { display: flex; align-items: center; gap: 8px; }
+  .app-logo { width: 26px; height: 26px; border-radius: 8px; object-fit: cover; display: none; }
 
   .tabbar {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
@@ -43,21 +51,21 @@
     color: #64748b; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px;
   }
   .tab-btn .icon { font-size: 19px; }
-  .tab-btn.active { color: #38bdf8; }
+  .tab-btn.active { color: var(--accent); }
 
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
   .install-banner {
-    background: #0c4a6e; border: 1px solid #0369a1; color: #bae6fd;
+    background: #0c4a6e; border: 1px solid var(--accent-deep); color: #bae6fd;
     border-radius: 12px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px;
     display: none; align-items: center; justify-content: space-between; gap: 10px;
   }
   .install-banner.show { display: flex; }
-  .install-banner button { background: #0ea5e9; color: #082f49; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .install-banner button { background: var(--accent-strong); color: var(--accent-on); border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
   .clock-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 16px; }
-  .clock-time { font-size: 34px; font-weight: 700; color: #38bdf8; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .clock-time { font-size: 34px; font-weight: 700; color: var(--accent); letter-spacing: 1px; font-variant-numeric: tabular-nums; }
   .clock-date { font-size: 14px; color: #94a3b8; margin-top: 4px; }
 
   .warning-banner { background: #451a03; border: 1px solid #92400e; color: #fbbf24; border-radius: 12px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px; display: none; line-height: 1.7; }
@@ -74,7 +82,7 @@
   .status-label { font-size: 14px; color: #94a3b8; }
   .status-value { font-size: 15px; font-weight: 600; color: #f1f5f9; }
   .status-value.empty { color: #64748b; font-weight: 400; }
-  .status-value.hours { color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .status-value.hours { color: var(--accent); font-variant-numeric: tabular-nums; }
   .status-value.hours.running { color: #22c55e; }
   .status-value.on-time { color: #22c55e; }
   .status-value.late { color: #f97316; }
@@ -88,7 +96,7 @@
     width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0;
     border-radius: 10px; padding: 9px 10px; font-size: 13px; font-family: inherit; resize: none;
   }
-  .note-input:focus { outline: none; border-color: #38bdf8; }
+  .note-input:focus { outline: none; border-color: var(--accent); }
   .note-save { font-size: 11px; color: #64748b; margin-top: 4px; min-height: 14px; }
 
   .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
@@ -101,7 +109,7 @@
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
   .row-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
   .export-btn, .edit-today-btn, .leave-today-btn { padding: 13px; border-radius: 12px; font-size: 13.5px; }
-  .export-btn { background: #0ea5e9; color: #082f49; }
+  .export-btn { background: var(--accent-strong); color: var(--accent-on); }
   .edit-today-btn, .leave-today-btn { background: #334155; color: #e2e8f0; }
 
   .msg { text-align: center; font-size: 13px; color: #94a3b8; margin-bottom: 12px; min-height: 18px; }
@@ -114,7 +122,7 @@
 
   .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .stat-box { background: #0f172a; border: 1px solid #29394f; border-radius: 12px; padding: 14px 10px; text-align: center; }
-  .stat-value { font-size: 20px; font-weight: 700; color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .stat-value { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
   .stat-value.warn { color: #f87171; }
   .stat-value.leave { color: #60a5fa; }
   .stat-label { font-size: 11px; color: #94a3b8; margin-top: 4px; line-height: 1.4; }
@@ -123,7 +131,7 @@
   .history-header { padding: 14px 18px; font-size: 15px; font-weight: 700; color: #f1f5f9; border-bottom: 1px solid #334155; display:flex; justify-content:space-between; align-items:center; gap: 8px; }
   .header-btns { display: flex; gap: 8px; }
   .clear-btn, .add-btn { background: none; border: 1px solid #475569; color: #94a3b8; font-size: 12px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
-  .add-btn { color: #38bdf8; border-color: #0369a1; }
+  .add-btn { color: var(--accent); border-color: var(--accent-deep); }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 10px 6px; text-align: center; font-size: 12px; }
   th { color: #64748b; font-weight: 600; border-bottom: 1px solid #334155; }
@@ -147,7 +155,7 @@
   .cal-dow { text-align: center; font-size: 10.5px; color: #64748b; padding-bottom: 6px; font-weight: 600; }
   .cal-cell { aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12.5px; background: #0f172a; border: 1px solid #1e293b; color: #cbd5e1; position: relative; }
   .cal-cell.empty { background: transparent; border: none; }
-  .cal-cell.today { border: 1.5px solid #38bdf8; }
+  .cal-cell.today { border: 1.5px solid var(--accent); }
   .cal-cell .cal-day-num { font-weight: 600; }
   .cal-cell .cal-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 3px; }
   .cal-cell.status-ontime { background: rgba(34,197,94,0.18); }
@@ -184,7 +192,7 @@
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .type-toggle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .type-toggle button { padding: 10px 4px; font-size: 12.5px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; color: #94a3b8; }
-  .type-toggle button.active { background: #0369a1; border-color: #0ea5e9; color: #e0f2fe; }
+  .type-toggle button.active { background: var(--accent-deep); border-color: var(--accent-strong); color: #e0f2fe; }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
   .modal-actions button { flex: 1; padding: 13px; border-radius: 12px; font-size: 14px; }
   .btn-cancel { background: #334155; color: #cbd5e1; }
@@ -201,11 +209,11 @@
 
   /* ===== Tasks feature (added) ===== */
   .search-input { width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0; border-radius: 12px; padding: 11px 14px; font-size: 14px; font-family: inherit; margin-bottom: 12px; }
-  .search-input:focus { outline: none; border-color: #38bdf8; }
+  .search-input:focus { outline: none; border-color: var(--accent); }
   .filter-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; -webkit-overflow-scrolling: touch; }
   .filter-chips::-webkit-scrollbar { display: none; }
   .filter-chip { flex: 0 0 auto; padding: 8px 14px; border-radius: 20px; background: #0f172a; border: 1px solid #334155; color: #94a3b8; font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .filter-chip.active { background: #0369a1; border-color: #0ea5e9; color: #e0f2fe; }
+  .filter-chip.active { background: var(--accent-deep); border-color: var(--accent-strong); color: #e0f2fe; }
 
   .task-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
   .task-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
@@ -214,7 +222,7 @@
   .task-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
   .task-notes { font-size: 12.5px; color: #cbd5e1; background: #0f172a; border-radius: 8px; padding: 8px 10px; margin-top: 6px; line-height: 1.5; word-break: break-word; }
   .due-label { font-size: 11.5px; color: #94a3b8; white-space: nowrap; }
-  .due-label.due-today { color: #38bdf8; font-weight: 700; }
+  .due-label.due-today { color: var(--accent); font-weight: 700; }
   .due-label.due-overdue { color: #f87171; font-weight: 700; }
   .overdue-badge { font-size: 10px; padding: 2px 8px; border-radius: 6px; font-weight: 700; background: #7f1d1d; color: #fecaca; }
   .priority-badge { font-size: 10.5px; padding: 3px 9px; border-radius: 6px; font-weight: 700; }
@@ -230,16 +238,27 @@
   .timer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #29394f; }
   .timer-display { font-size: 15px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
   .timer-display.running { color: #22c55e; }
-  .timer-row.done-time .timer-display { color: #38bdf8; font-size: 13px; font-weight: 600; }
+  .timer-row.done-time .timer-display { color: var(--accent); font-size: 13px; font-weight: 600; }
   .timer-btn { padding: 8px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 700; flex: 0 0 auto; }
   .timer-btn.start { background: #166534; color: #dcfce7; }
   .timer-btn.pause { background: #78350f; color: #fde68a; }
+
+  .color-swatches { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .color-swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+  .color-swatch.active { border-color: #f1f5f9; }
+  #customColorPicker { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #334155; padding: 0; background: none; overflow: hidden; }
+  .logo-row { display: flex; align-items: center; gap: 10px; }
+  .logo-preview { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; border: 1px solid #334155; }
+  .logo-placeholder { width: 40px; height: 40px; border-radius: 12px; background: #0f172a; border: 1px solid #334155; display: flex; align-items: center; justify-content: center; font-size: 18px; }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <h1>📋 Attendance Tracker</h1>
+  <div class="topbar-title">
+    <img id="appLogoImg" class="app-logo" alt="logo">
+    <h1><span id="appTitleEmoji">📋</span> Attendance Tracker</h1>
+  </div>
   <div class="mini-clock" id="miniClock">--:--</div>
 </div>
 
@@ -273,6 +292,10 @@
       <div class="status-row">
         <span class="status-label">Hours Worked</span>
         <span class="status-value hours" id="todayHours">—</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Overtime</span>
+        <span class="status-value hours" id="todayOvertime">—</span>
       </div>
       <div class="note-row">
         <div class="note-label">📝 Note for today (delay reason, task, etc.)</div>
@@ -343,6 +366,7 @@
         <div class="stat-box"><div class="stat-value" id="statAvgCheckIn">—</div><div class="stat-label">Avg. Check-in Time</div></div>
         <div class="stat-box"><div class="stat-value" id="statLateDays">0</div><div class="stat-label">Late Days</div></div>
         <div class="stat-box"><div class="stat-value" id="statMissingDays">0</div><div class="stat-label">Missing Check-out</div></div>
+        <div class="stat-box"><div class="stat-value" id="statOvertime">0h</div><div class="stat-label">Total Overtime</div></div>
       </div>
     </div>
     <button class="export-btn" id="exportBtn" style="width:100%; margin-bottom:16px;">📊 Export Excel Report</button>
@@ -390,7 +414,36 @@
         <div class="settings-item-label">Grace period (minutes before it counts as late)</div>
         <input type="number" id="settingGrace" min="0" max="120" step="5">
       </div>
+      <div class="settings-item">
+        <div class="settings-item-label">Overtime starts after (e.g. 5:30 PM)</div>
+        <input type="time" id="settingOvertimeThreshold">
+      </div>
       <button class="btn-save" id="settingsSaveBtn" style="width:100%; padding:13px; border-radius:12px;">Save Rules</button>
+
+      <div class="section-title">Appearance</div>
+      <div class="settings-item">
+        <div class="settings-item-label">App color</div>
+        <div class="color-swatches">
+          <button class="color-swatch" data-color="#38bdf8" style="background:#38bdf8;" title="Blue"></button>
+          <button class="color-swatch" data-color="#22c55e" style="background:#22c55e;" title="Green"></button>
+          <button class="color-swatch" data-color="#a855f7" style="background:#a855f7;" title="Purple"></button>
+          <button class="color-swatch" data-color="#f97316" style="background:#f97316;" title="Orange"></button>
+          <button class="color-swatch" data-color="#ef4444" style="background:#ef4444;" title="Red"></button>
+          <button class="color-swatch" data-color="#14b8a6" style="background:#14b8a6;" title="Teal"></button>
+          <input type="color" id="customColorPicker" value="#38bdf8" title="Custom color">
+        </div>
+      </div>
+      <div class="settings-item">
+        <div class="settings-item-label">App logo (shown in the header)</div>
+        <div class="logo-row">
+          <div class="logo-placeholder" id="logoPlaceholder">📋</div>
+          <img id="logoPreview" class="logo-preview" style="display:none;" alt="logo preview">
+          <button id="changeLogoBtn" style="flex:1;">📷 Change Logo</button>
+          <button id="removeLogoBtn" style="display:none; background:#7f1d1d; color:#fecaca; flex:0 0 auto; padding:10px 14px; border-radius:10px; font-size:12.5px;">Remove</button>
+        </div>
+        <input type="file" id="logoFileInput" accept="image/*">
+        <div class="settings-item-sub">Stored on this device only. Changes the in-app header — not your home-screen app icon.</div>
+      </div>
 
       <div class="section-title">Reminders</div>
       <div class="settings-item">
@@ -523,7 +576,7 @@
 const STORAGE_KEY = 'attendance-records';
 const SETTINGS_KEY = 'attendance-settings';
 let records = {};
-let settings = { expectedTime: '09:00', grace: 10, remindersOn: false, lastNotifiedDate: null };
+let settings = { expectedTime: '09:00', grace: 10, remindersOn: false, lastNotifiedDate: null, overtimeThreshold: '17:30', themeColor: '#38bdf8', logoDataUrl: null };
 let tickInterval = null;
 let editingKey = null;
 let editingType = 'workday';
@@ -555,6 +608,12 @@ function hoursDecimalValue(isoIn, isoOut) {
 function minutesOfDay(iso) { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); }
 function expectedMinutes() { const parts = settings.expectedTime.split(':').map(Number); return parts[0] * 60 + parts[1] + (settings.grace || 0); }
 function isLate(iso) { return minutesOfDay(iso) > expectedMinutes(); }
+function overtimeThresholdMinutes() { const parts = (settings.overtimeThreshold || '17:30').split(':').map(Number); return parts[0] * 60 + parts[1]; }
+function overtimeSecondsFor(iso) {
+  if (!iso) return 0;
+  const mins = minutesOfDay(iso) - overtimeThresholdMinutes();
+  return mins > 0 ? mins * 60 : 0;
+}
 
 function updateClock() {
   const now = new Date();
@@ -606,6 +665,7 @@ function render() {
   const inEl = document.getElementById('todayIn');
   const outEl = document.getElementById('todayOut');
   const hoursEl = document.getElementById('todayHours');
+  const overtimeEl = document.getElementById('todayOvertime');
   const btnIn = document.getElementById('btnIn');
   const btnOut = document.getElementById('btnOut');
   const noteEl = document.getElementById('todayNote');
@@ -651,14 +711,24 @@ function render() {
     if (today && today.checkInISO && today.checkOutISO) {
       hoursEl.textContent = hoursBetween(today.checkInISO, today.checkOutISO);
       hoursEl.classList.remove('running');
+      const ot = overtimeSecondsFor(today.checkOutISO);
+      overtimeEl.textContent = ot > 0 ? formatDuration(ot) : 'None';
+      overtimeEl.classList.remove('running');
     } else if (today && today.checkInISO) {
       hoursEl.classList.add('running');
-      const tick = () => { hoursEl.textContent = hoursBetween(today.checkInISO, new Date().toISOString()) + ' (running)'; };
+      const tick = () => {
+        hoursEl.textContent = hoursBetween(today.checkInISO, new Date().toISOString()) + ' (running)';
+        const otNow = overtimeSecondsFor(new Date().toISOString());
+        overtimeEl.textContent = otNow > 0 ? formatDuration(otNow) + ' (running)' : 'Not yet';
+        overtimeEl.classList.toggle('running', otNow > 0);
+      };
       tick();
       tickInterval = setInterval(tick, 1000);
     } else {
       hoursEl.textContent = '—';
       hoursEl.classList.remove('running');
+      overtimeEl.textContent = '—';
+      overtimeEl.classList.remove('running');
     }
   }
 
@@ -697,7 +767,7 @@ function renderStats() {
   document.getElementById('statsMonthLabel').textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   const monthKeys = Object.keys(records).filter(k => k.startsWith(ym));
-  let totalHours = 0, attendanceDays = 0, daysWithBoth = 0, checkInMinutesList = [], lateCount = 0, missingCount = 0;
+  let totalHours = 0, attendanceDays = 0, daysWithBoth = 0, checkInMinutesList = [], lateCount = 0, missingCount = 0, totalOvertimeSeconds = 0;
   const todayK = todayKey();
 
   monthKeys.forEach(k => {
@@ -710,8 +780,11 @@ function renderStats() {
       if (r.checkOut) {
         totalHours += hoursDecimalValue(r.checkInISO, r.checkOutISO);
         daysWithBoth++;
+        totalOvertimeSeconds += overtimeSecondsFor(r.checkOutISO);
       } else if (k !== todayK) {
         missingCount++;
+      } else {
+        totalOvertimeSeconds += overtimeSecondsFor(new Date().toISOString());
       }
     }
   });
@@ -731,6 +804,7 @@ function renderStats() {
   lateEl.textContent = lateCount; lateEl.classList.toggle('warn', lateCount > 0);
   const missEl = document.getElementById('statMissingDays');
   missEl.textContent = missingCount; missEl.classList.toggle('warn', missingCount > 0);
+  document.getElementById('statOvertime').textContent = formatDuration(totalOvertimeSeconds);
 }
 
 function renderHistory() {
@@ -1387,14 +1461,137 @@ editDeleteBtn.addEventListener('click', () => {
 function loadSettingsForm() {
   document.getElementById('settingExpectedTime').value = settings.expectedTime;
   document.getElementById('settingGrace').value = settings.grace;
+  document.getElementById('settingOvertimeThreshold').value = settings.overtimeThreshold || '17:30';
   updateNotifBtnLabel();
+  applyTheme(settings.themeColor || '#38bdf8');
+  document.getElementById('customColorPicker').value = settings.themeColor || '#38bdf8';
+  updateSwatchActiveState();
+  applyLogo();
 }
 document.getElementById('settingsSaveBtn').addEventListener('click', () => {
   settings.expectedTime = document.getElementById('settingExpectedTime').value || '09:00';
   settings.grace = parseInt(document.getElementById('settingGrace').value, 10) || 0;
+  settings.overtimeThreshold = document.getElementById('settingOvertimeThreshold').value || '17:30';
   saveSettings();
   render();
   showMsg('Settings saved ✅');
+});
+
+// ---- Theme color (added) ----
+function hexToHsl(hex) {
+  let r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h, s, l = (max + min) / 2;
+  if (max === min) { h = 0; s = 0; }
+  else {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+  }
+  return { h: h, s: s * 100, l: l * 100 };
+}
+function hslToHex(h, s, l) {
+  s /= 100; l /= 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  let r, g, b;
+  if (h < 60) { r = c; g = x; b = 0; } else if (h < 120) { r = x; g = c; b = 0; }
+  else if (h < 180) { r = 0; g = c; b = x; } else if (h < 240) { r = 0; g = x; b = c; }
+  else if (h < 300) { r = c; g = 0; b = x; } else { r = x; g = 0; b = c; }
+  const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+  return '#' + toHex(r) + toHex(g) + toHex(b);
+}
+function applyTheme(hex) {
+  try {
+    const hsl = hexToHsl(hex);
+    const accentL = Math.min(75, Math.max(55, hsl.l));
+    const accent = hslToHex(hsl.h, hsl.s, accentL);
+    const strong = hslToHex(hsl.h, Math.min(100, hsl.s + 5), Math.max(35, accentL - 20));
+    const deep = hslToHex(hsl.h, Math.min(100, hsl.s + 5), Math.max(20, accentL - 35));
+    const on = hslToHex(hsl.h, Math.min(100, hsl.s), 12);
+    const root = document.documentElement.style;
+    root.setProperty('--accent', accent);
+    root.setProperty('--accent-strong', strong);
+    root.setProperty('--accent-deep', deep);
+    root.setProperty('--accent-on', on);
+  } catch (e) {}
+}
+function updateSwatchActiveState() {
+  document.querySelectorAll('.color-swatch').forEach(sw => {
+    sw.classList.toggle('active', sw.dataset.color.toLowerCase() === (settings.themeColor || '').toLowerCase());
+  });
+}
+document.querySelectorAll('.color-swatch').forEach(sw => {
+  sw.addEventListener('click', () => {
+    settings.themeColor = sw.dataset.color;
+    document.getElementById('customColorPicker').value = sw.dataset.color;
+    applyTheme(settings.themeColor);
+    updateSwatchActiveState();
+    saveSettings();
+    showMsg('App color updated ✅');
+  });
+});
+document.getElementById('customColorPicker').addEventListener('input', (e) => {
+  settings.themeColor = e.target.value;
+  applyTheme(settings.themeColor);
+  updateSwatchActiveState();
+  saveSettings();
+});
+
+// ---- App logo (added) ----
+function applyLogo() {
+  const img = document.getElementById('appLogoImg');
+  const emoji = document.getElementById('appTitleEmoji');
+  const preview = document.getElementById('logoPreview');
+  const placeholder = document.getElementById('logoPlaceholder');
+  const removeBtn = document.getElementById('removeLogoBtn');
+  if (settings.logoDataUrl) {
+    img.src = settings.logoDataUrl; img.style.display = 'block';
+    emoji.style.display = 'none';
+    preview.src = settings.logoDataUrl; preview.style.display = 'block';
+    placeholder.style.display = 'none';
+    removeBtn.style.display = 'block';
+  } else {
+    img.style.display = 'none';
+    emoji.style.display = 'inline';
+    preview.style.display = 'none';
+    placeholder.style.display = 'flex';
+    removeBtn.style.display = 'none';
+  }
+}
+document.getElementById('changeLogoBtn').addEventListener('click', () => document.getElementById('logoFileInput').click());
+document.getElementById('logoFileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showMsg('Please choose an image file'); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const image = new Image();
+    image.onload = () => {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(size / image.width, size / image.height);
+      const w = image.width * scale, h = image.height * scale;
+      ctx.drawImage(image, (size - w) / 2, (size - h) / 2, w, h);
+      settings.logoDataUrl = canvas.toDataURL('image/png', 0.9);
+      saveSettings();
+      applyLogo();
+      showMsg('Logo updated ✅');
+    };
+    image.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+document.getElementById('removeLogoBtn').addEventListener('click', () => {
+  settings.logoDataUrl = null;
+  saveSettings();
+  applyLogo();
+  showMsg('Logo removed');
 });
 
 function updateNotifBtnLabel() {
